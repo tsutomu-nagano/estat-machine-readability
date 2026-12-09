@@ -24,7 +24,7 @@ body {
     radial-gradient(circle at 85% -10%, rgba(8,127,140,.13), transparent 34rem),
     var(--bg);
   color: var(--text);
-  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  font-family: "Noto Sans JP Variable", "Noto Sans JP", "Noto Sans", sans-serif;
   line-height: 1.65;
 }
 a { color: var(--accent-dark); text-underline-offset: 3px; }

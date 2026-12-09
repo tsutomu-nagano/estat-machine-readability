@@ -81,6 +81,15 @@ def main() -> None:
             )
         shutil.copy2(source, vendor_dest / name)
     (DIST / "duckdb-entry.js").unlink(missing_ok=True)
+    font_source = ROOT / "node_modules" / "@fontsource-variable" / "noto-sans-jp"
+    font_dest = DIST / "vendor" / "noto-sans-jp"
+    if not (font_source / "index.css").exists():
+        raise FileNotFoundError(
+            f"{font_source} がありません。先に npm install を実行してください。"
+        )
+    shutil.copytree(font_source / "files", font_dest / "files")
+    shutil.copy2(font_source / "index.css", font_dest / "index.css")
+    shutil.copy2(font_source / "LICENSE", font_dest / "LICENSE")
     esbuild = ROOT / "node_modules" / ".bin" / "esbuild"
     if not esbuild.exists():
         raise FileNotFoundError(f"{esbuild} がありません。先に npm install を実行してください。")

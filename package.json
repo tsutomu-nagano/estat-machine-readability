@@ -1,1 +1,1 @@
-{"dependencies":{"@duckdb/duckdb-wasm":"1.29.0"},"private":true,"devDependencies":{"esbuild":"^0.28.2"}}
+{"dependencies":{"@duckdb/duckdb-wasm":"1.29.0","@fontsource-variable/noto-sans-jp":"^5.3.2"},"private":true,"devDependencies":{"esbuild":"^0.28.2"}}
