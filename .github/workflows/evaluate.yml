@@ -1,0 +1,149 @@
+name: Evaluate e-Stat files
+
+on:
+  schedule:
+    # Every 6 hours (UTC), offset from the top of the hour.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum files in this run
+        required: true
+        default: "250"
+        type: string
+      min_interval:
+        description: Minimum seconds between download starts
+        required: true
+        default: "2"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evaluate-estat-files
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HARUNOBU_AI_DISABLED: "1"
+      BATCH_LIMIT: ${{ inputs.limit || '250' }}
+      MIN_INTERVAL: ${{ inputs.min_interval || '2' }}
+    steps:
+      - name: Check out results repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Stop scheduled runs after a load-related stop or completion
+        id: guard
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest_path = Path("data/manifest.json")
+          skip = False
+          reason = ""
+          if manifest_path.exists():
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              if manifest.get("attempted_total", 0) >= manifest.get("target_total", 0):
+                  skip = True
+                  reason = "All catalog resources have been attempted."
+              elif os.environ.get("GITHUB_EVENT_NAME") == "schedule" and manifest.get("last_batch_stopped_reason"):
+                  skip = True
+                  reason = f"Previous batch stopped: {manifest['last_batch_stopped_reason']}. Run manually after checking."
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if skip else 'false'}\n")
+          if reason:
+              print(f"::warning::{reason}")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                  fh.write(f"{reason}\n")
+          PY
+
+      - name: Check out TUNAGU-data catalog
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: tsutomu-nagano/TUNAGU-data
+          path: .catalog
+          fetch-depth: 1
+          sparse-checkout: |
+            resource/org
+            resource/lastupdate.txt
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          if ! command -v soffice >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libreoffice-calc
+          fi
+          soffice --version
+
+      - name: Download and evaluate a rate-limited batch
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          catalog_snapshot=$(python3 -c "from pathlib import Path; v=Path('.catalog/resource/lastupdate.txt').read_text().strip(); print(f'{v[:4]}-{v[4:6]}-{v[6:8]}')")
+          python scripts/run_batch.py \
+            --catalog-dir .catalog/resource/org \
+            --catalog-snapshot "$catalog_snapshot" \
+            --limit "$BATCH_LIMIT" \
+            --min-interval "$MIN_INTERVAL" \
+            --changed-out /tmp/estat-mr-changed.txt
+
+      - name: Commit and push results
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          if git diff --quiet -- data && [ -z "$(git ls-files --others --exclude-standard -- data)" ]; then
+            echo "No result changes to commit."
+            exit 0
+          fi
+          attempted=$(python3 -c "import json; print(json.load(open('data/manifest.json'))['attempted_total'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "Add Harunobu results (${attempted} attempted)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Summarize and fail on a load-related stop
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          manifest = json.load(open("data/manifest.json", encoding="utf-8"))
+          lines = [
+              f"- Attempted: {manifest['attempted_total']:,} / {manifest['target_total']:,}",
+              f"- Status counts: {manifest['status_counts']}",
+              f"- Download policy: concurrency {manifest['download_policy']['concurrency']}, "
+              f"minimum interval {manifest['download_policy']['min_interval_seconds']}s",
+          ]
+          stopped = manifest.get("last_batch_stopped_reason")
+          if stopped:
+              lines.append(f"- Stopped: {stopped}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          if stopped:
+              sys.exit(1)
+          PY
