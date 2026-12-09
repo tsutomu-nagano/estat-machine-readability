@@ -50,6 +50,7 @@ a:hover { color: var(--navy); }
   text-decoration: none;
   white-space: nowrap;
 }
+.brand:hover { color: #fff; }
 .brand::before {
   content: "";
   display: inline-block;
