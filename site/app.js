@@ -1,0 +1,407 @@
+const app = document.querySelector("#app");
+const RULE_NAMES = {
+  "L1-01": "ファイル形式", "L1-02": "1シート1表", "L1-03": "データの分断",
+  "L1-04": "データ範囲外の情報", "L1-05": "列見出し", "L1-06": "整形のための空白・改行",
+  "L1-07": "1セル1データ", "L1-08": "機種依存文字", "L1-09": "空白とゼロの区別",
+  "L1-10": "オブジェクト", "L1-11": "書式による意味付け", "L1-12": "セル結合",
+  "L1-13": "非表示の行・列", "L1-14": "CSV内の改行", "L1-15": "CSVのクォート",
+  "L2-01": "数値データの数値型", "L2-02": "項目名の省略", "L2-03": "列名の一意性",
+  "L2-04": "選択肢の標準化", "L2-05": "「その他」の詳細分離", "L2-06": "数式の値化",
+  "L3-01": "項目名行とデータ行", "L3-02": "コード表", "L3-03": "特殊記号の定義",
+  "L3-04": "単位の明記", "L3-05": "時間軸表記の標準化", "L3-06": "地域コード・名称",
+  "L3-07": "年度間の形式統一", "L3-08": "定義・更新履歴", "L3-09": "縦持ち形式",
+};
+
+let dbPromise;
+let overviewPromise;
+let routeToken = 0;
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[ch]));
+}
+function num(value) {
+  return value == null ? "—" : Number(value).toLocaleString("ja-JP");
+}
+function pct(value, digits = 1) {
+  return value == null ? "—" : `${(Number(value) * 100).toFixed(digits)}%`;
+}
+function score(value) {
+  return value == null ? "—" : `<span class="score">${esc(value)}</span>`;
+}
+function sqlString(value) {
+  return `'${String(value).replaceAll("'", "''")}'`;
+}
+function dataUrl(path) {
+  return new URL(path, document.baseURI).href;
+}
+function safeLink(url, label) {
+  if (!url || !/^https?:\/\//.test(url)) return esc(label);
+  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+}
+function formatBadge(row) {
+  const format = esc((row.original_format || "不明").toUpperCase());
+  return row.converted
+    ? `<span class="badge warning">${format}→XLSX変換後</span>`
+    : `<span class="badge">${format}</span>`;
+}
+function statusBadge(row) {
+  return row.status === "succeeded"
+    ? '<span class="badge ok">評価済み</span>'
+    : `<span class="badge danger">${esc(row.status || "失敗")}</span>`;
+}
+
+async function getDb() {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      const duckdb = await import("./vendor/duckdb/duckdb-browser.bundle.mjs");
+      const worker = new Worker(
+        new URL("./vendor/duckdb/duckdb-browser-mvp.worker.js", import.meta.url),
+        { type: "module" },
+      );
+      const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
+      await db.instantiate(
+        new URL("./vendor/duckdb/duckdb-mvp.wasm", import.meta.url).href,
+      );
+      for (const name of ["surveys.parquet", "files.parquet", "rule_results.parquet", "file_index.parquet"]) {
+        await db.registerFileURL(
+          name,
+          dataUrl(`data/${name}`),
+          duckdb.DuckDBDataProtocol.HTTP,
+          false,
+        );
+      }
+      return db;
+    })();
+  }
+  return dbPromise;
+}
+
+async function query(sql) {
+  const db = await getDb();
+  const conn = await db.connect();
+  try {
+    await conn.query(
+      `SET custom_extension_repository = ${sqlString(dataUrl("duckdb-extensions"))}`,
+    );
+    const table = await conn.query(sql);
+    return table.toArray().map((row) => {
+      const obj = row.toJSON();
+      for (const [key, value] of Object.entries(obj)) {
+        if (typeof value === "bigint") obj[key] = Number(value);
+        if (value && typeof value === "object" && typeof value.toArray === "function") {
+          obj[key] = value.toArray();
+        }
+      }
+      return obj;
+    });
+  } finally {
+    await conn.close();
+  }
+}
+
+function parquet(path) {
+  return `read_parquet(${sqlString(path.split("/").at(-1))})`;
+}
+async function getOverview() {
+  if (!overviewPromise) {
+    overviewPromise = fetch(dataUrl("data/overview.json")).then((res) => {
+      if (!res.ok) throw new Error(`overview.json: HTTP ${res.status}`);
+      return res.json();
+    });
+  }
+  return overviewPromise;
+}
+
+function distribution(title, summary) {
+  const max = Math.max(1, ...(summary?.buckets || []));
+  const rows = (summary?.buckets || []).map((count, i) => `
+    <div class="bar-row">
+      <span>${i * 10}–${i === 9 ? 100 : i * 10 + 9}</span>
+      <span class="bar"><span style="width:${(count / max) * 100}%"></span></span>
+      <span>${num(count)}</span>
+    </div>`).join("");
+  return `<section class="panel"><h2>${esc(title)}</h2>
+    <p class="muted">平均 ${esc(summary?.mean ?? "—")} / 中央値 ${esc(summary?.median ?? "—")} / ${num(summary?.count)}件</p>
+    ${rows}</section>`;
+}
+
+async function renderOverview() {
+  const o = await getOverview();
+  const ranking = (o.failed_rule_ranking || []).slice(0, 15).map((r) => `
+    <tr><td><code>${esc(r.rule_id)}</code></td><td>${esc(RULE_NAMES[r.rule_id] || "")}</td><td>${num(r.count)}</td></tr>`).join("");
+  app.innerHTML = `
+    <h1>全体概要</h1>
+    <p class="lead">e-StatのExcel統計表をHarunobuで評価した結果です。最終更新：${esc(o.updated_at || "—")}</p>
+    <div class="cards">
+      <section class="card"><div class="label">評価済み</div><div class="value">${num(o.attempted_total)}</div><div class="sub">対象 ${num(o.target_total)}件（${pct(o.coverage, 2)}）</div></section>
+      <section class="card"><div class="label">成功 / 失敗</div><div class="value">${num(o.succeeded_total)} / ${num(o.failed_total)}</div><div class="sub">失敗は詳細ページに理由を表示</div></section>
+      <section class="card"><div class="label">着手した統計調査</div><div class="value">${num(o.survey_attempted)}</div><div class="sub">全 ${num(o.survey_total)}調査</div></section>
+      <section class="card"><div class="label">XLS→XLSX変換後</div><div class="value">${num(o.converted_total)}</div><div class="sub">変換後ファイルのスコア</div></section>
+    </div>
+    <div class="grid-2">
+      ${distribution("Level 1 スコア分布", o.scores?.l1)}
+      ${distribution("Level 2 スコア分布", o.scores?.l2)}
+      ${distribution("Level 3 スコア分布", o.scores?.l3)}
+      <section class="panel"><h2>強制0点</h2>
+        <p>Level 1：${num(o.forced_zero?.l1)}件<br>Level 2：${num(o.forced_zero?.l2)}件<br>Level 3：${num(o.forced_zero?.l3)}件</p>
+        <p class="muted">重大度FATALのルールに違反すると、そのレベルのスコアは0点になります。</p>
+      </section>
+    </div>
+    <h2>失敗ルールランキング</h2>
+    <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>ファイル数</th></tr></thead><tbody>${ranking}</tbody></table></div>`;
+}
+
+async function renderSurveys() {
+  const rows = await query(`
+    SELECT * FROM ${parquet("data/surveys.parquet")}
+    ORDER BY attempted_count DESC, statcode
+  `);
+  app.innerHTML = `
+    <h1>統計調査一覧</h1>
+    <p class="lead">評価対象ファイルを持つ統計調査の一覧です。</p>
+    <div class="filters"><label>キーワード<input id="survey-q" type="search" placeholder="調査名・府省名・コード"></label></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>統計調査</th><th>府省</th><th>評価済み / 対象</th><th>カバー率</th><th>L1平均</th><th>L2平均</th><th>L3平均</th><th>強制0点率</th></tr></thead>
+      <tbody id="survey-rows"></tbody>
+    </table></div>`;
+  const tbody = document.querySelector("#survey-rows");
+  const draw = (keyword = "") => {
+    const q = keyword.trim().toLowerCase();
+    const filtered = rows.filter((r) => !q || [r.statcode, r.statname, r.kikanname]
+      .some((v) => String(v || "").toLowerCase().includes(q)));
+    tbody.innerHTML = filtered.map((r) => `<tr>
+      <td><a href="#/surveys/${encodeURIComponent(r.statcode)}">${esc(r.statname)}</a><br><span class="muted">${esc(r.statcode)}</span></td>
+      <td>${esc(r.kikanname || "—")}</td>
+      <td>${num(r.attempted_count)} / ${num(r.target_count)}</td>
+      <td>${pct(r.coverage)}</td><td>${esc(r.l1_mean ?? "—")}</td><td>${esc(r.l2_mean ?? "—")}</td>
+      <td>${esc(r.l3_mean ?? "—")}</td><td>${r.attempted_count ? pct(r.forced_zero_rate) : "—"}</td>
+    </tr>`).join("") || '<tr><td colspan="8">該当する統計調査がありません。</td></tr>';
+  };
+  draw();
+  document.querySelector("#survey-q").addEventListener("input", (e) => draw(e.target.value));
+}
+
+async function renderSurvey(statcode) {
+  const rows = await query(`
+    SELECT * FROM ${parquet("data/surveys.parquet")}
+    WHERE statcode = ${sqlString(statcode)} LIMIT 1
+  `);
+  if (!rows.length) throw new Error("統計調査が見つかりません。");
+  const r = rows[0];
+  app.innerHTML = `
+    <p><a href="#/surveys">← 統計調査一覧</a></p>
+    <h1>${esc(r.statname)}</h1>
+    <p class="lead">${esc(r.kikanname || "")} / 政府統計コード ${esc(r.statcode)}</p>
+    <div class="cards">
+      <section class="card"><div class="label">評価済み</div><div class="value">${num(r.attempted_count)}</div><div class="sub">対象 ${num(r.target_count)}件（${pct(r.coverage)}）</div></section>
+      <section class="card"><div class="label">L1 平均 / 中央値</div><div class="value">${esc(r.l1_mean ?? "—")} / ${esc(r.l1_median ?? "—")}</div></section>
+      <section class="card"><div class="label">L2 平均 / 中央値</div><div class="value">${esc(r.l2_mean ?? "—")} / ${esc(r.l2_median ?? "—")}</div></section>
+      <section class="card"><div class="label">L3 平均 / 中央値</div><div class="value">${esc(r.l3_mean ?? "—")} / ${esc(r.l3_median ?? "—")}</div></section>
+      <section class="card"><div class="label">強制0点率</div><div class="value">${r.attempted_count ? pct(r.forced_zero_rate) : "—"}</div><div class="sub">成功 ${num(r.succeeded_count)}件 / 失敗 ${num(r.failed_count)}件</div></section>
+      <section class="card"><div class="label">元形式</div><div class="value">XLS ${num(r.original_xls_count)}</div><div class="sub">XLSX ${num(r.original_xlsx_count)}件 / 変換後 ${num(r.converted_count)}件</div></section>
+    </div>
+    <p><a href="#/files?statcode=${encodeURIComponent(statcode)}">この調査の統計表・ファイルを見る</a></p>`;
+}
+
+function fileFiltersFromQuery(params) {
+  return {
+    q: params.get("q") || "",
+    statcode: params.get("statcode") || "",
+    status: params.get("status") || "",
+    format: params.get("format") || "",
+    forced: params.get("forced") || "",
+    rule: params.get("rule") || "",
+  };
+}
+
+async function renderFiles(params, token) {
+  const f = fileFiltersFromQuery(params);
+  const surveys = await query(`
+    SELECT statcode, statname FROM ${parquet("data/surveys.parquet")}
+    WHERE attempted_count > 0 ORDER BY statcode
+  `);
+  const surveyOptions = surveys.map((r) =>
+    `<option value="${esc(r.statcode)}" ${r.statcode === f.statcode ? "selected" : ""}>${esc(r.statcode)} ${esc(r.statname)}</option>`).join("");
+  const ruleOptions = Object.entries(RULE_NAMES).map(([id, name]) =>
+    `<option value="${id}" ${id === f.rule ? "selected" : ""}>${id} ${esc(name)}</option>`).join("");
+  app.innerHTML = `
+    <h1>統計表・ファイル一覧</h1>
+    <p class="lead">評価済みファイルを表示します。最大100件まで表示します。</p>
+    <form id="file-filters" class="filters">
+      <label>キーワード<input name="q" value="${esc(f.q)}" placeholder="表名・調査名・ID"></label>
+      <label>統計調査<select name="statcode"><option value="">すべて</option>${surveyOptions}</select></label>
+      <label>状態<select name="status"><option value="">すべて</option>
+        <option value="succeeded" ${f.status === "succeeded" ? "selected" : ""}>評価済み</option>
+        <option value="failed" ${f.status === "failed" ? "selected" : ""}>失敗</option></select></label>
+      <label>元形式<select name="format"><option value="">すべて</option>
+        ${["xlsx", "xls", "xlsm"].map((v) => `<option value="${v}" ${f.format === v ? "selected" : ""}>${v.toUpperCase()}</option>`).join("")}</select></label>
+      <label>強制0点<select name="forced"><option value="">すべて</option>
+        <option value="yes" ${f.forced === "yes" ? "selected" : ""}>あり</option>
+        <option value="no" ${f.forced === "no" ? "selected" : ""}>なし</option></select></label>
+      <label>失敗ルール<select name="rule"><option value="">すべて</option>${ruleOptions}</select></label>
+      <label><span>&nbsp;</span><button type="submit">絞り込む</button></label>
+    </form>
+    <p id="file-count" class="muted">読み込み中…</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>統計表</th><th>統計調査 / 年月</th><th>形式</th><th>状態</th><th>L1</th><th>L2</th><th>L3</th><th>主な失敗ルール</th></tr></thead>
+      <tbody id="file-rows"></tbody>
+    </table></div>`;
+  document.querySelector("#file-filters").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const next = new URLSearchParams(new FormData(e.currentTarget));
+    for (const [key, value] of [...next.entries()]) if (!value) next.delete(key);
+    location.hash = `#/files${next.size ? `?${next}` : ""}`;
+  });
+
+  const where = [];
+  if (f.q) {
+    const q = sqlString(`%${f.q}%`);
+    where.push(`(table_name ILIKE ${q} OR statname ILIKE ${q} OR stat_inf_id ILIKE ${q} OR resource_id ILIKE ${q})`);
+  }
+  if (f.statcode) where.push(`statcode = ${sqlString(f.statcode)}`);
+  if (f.status) where.push(`status = ${sqlString(f.status)}`);
+  if (f.format) where.push(`original_format = ${sqlString(f.format)}`);
+  if (f.forced === "yes") where.push("(l1_forced_zero OR l2_forced_zero OR l3_forced_zero)");
+  if (f.forced === "no") where.push("status = 'succeeded' AND NOT (l1_forced_zero OR l2_forced_zero OR l3_forced_zero)");
+  if (f.rule) where.push(`list_contains(failed_rules, ${sqlString(f.rule)})`);
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  const [countRows, rows] = await Promise.all([
+    query(`SELECT count(*) AS count FROM ${parquet("data/files.parquet")} ${whereSql}`),
+    query(`SELECT * FROM ${parquet("data/files.parquet")} ${whereSql}
+           ORDER BY statcode, survey_date, table_name LIMIT 100`),
+  ]);
+  if (token !== routeToken) return;
+  document.querySelector("#file-count").textContent =
+    `${num(countRows[0]?.count)}件中 ${num(rows.length)}件を表示`;
+  document.querySelector("#file-rows").innerHTML = rows.map((r) => `<tr>
+    <td><a href="#/files/${encodeURIComponent(r.stat_inf_id)}">${esc(r.table_name || "(表名なし)")}</a><br>
+      <span class="muted">statInfId ${esc(r.stat_inf_id)}</span></td>
+    <td>${esc(r.statname)}<br><span class="muted">${esc(r.survey_date || "")}</span></td>
+    <td>${formatBadge(r)}</td><td>${statusBadge(r)}</td>
+    <td>${score(r.l1_score)}</td><td>${score(r.l2_score)}</td><td>${score(r.l3_score)}</td>
+    <td>${(r.failed_rules || []).slice(0, 6).map((id) => `<code>${esc(id)}</code>`).join(" ") || "—"}</td>
+  </tr>`).join("") || '<tr><td colspan="8">該当するファイルがありません。</td></tr>';
+}
+
+function levelCard(row, level) {
+  const forced = row[`${level}_forced_zero`];
+  return `<section class="card">
+    <div class="label">${level.toUpperCase()} スコア</div>
+    <div class="value">${esc(row[`${level}_score`] ?? "—")}</div>
+    <div class="sub">合格 ${num(row[`${level}_passed`])} / 評価対象 ${num(row[`${level}_total`])}
+      （エリア単位、検出エリア${num(row.area_count)}件）</div>
+    ${forced ? '<p><span class="badge danger">強制0点</span></p>' : ""}
+  </section>`;
+}
+
+async function renderFileDetail(id) {
+  const files = await query(`
+    SELECT * FROM ${parquet("data/files.parquet")}
+    WHERE stat_inf_id = ${sqlString(id)} OR resource_id = ${sqlString(id)}
+    LIMIT 1
+  `);
+  if (!files.length) throw new Error("ファイルが見つかりません。まだ評価されていない可能性があります。");
+  const r = files[0];
+  const rules = r.status === "succeeded" ? await query(`
+    SELECT * FROM ${parquet("data/rule_results.parquet")}
+    WHERE resource_id = ${sqlString(r.resource_id)}
+    ORDER BY level, rule_id
+  `) : [];
+  const ruleRows = rules.map((rule) => {
+    const failed = Number(rule.failed_area_count || 0) > 0;
+    const skipped = Number(rule.applicable_area_count || 0) === 0;
+    const convertedNote = r.converted && rule.rule_id === "L1-01"
+      ? '<br><span class="badge warning">変換後XLSXへの判定</span><br><span class="muted">元形式XLS自体はHarunobu対象外です。</span>'
+      : "";
+    return `<tr>
+      <td><code>${esc(rule.rule_id)}</code></td>
+      <td>${esc(RULE_NAMES[rule.rule_id] || "")}${convertedNote}</td>
+      <td>${esc(rule.severity || "—")}</td>
+      <td>${skipped ? '<span class="badge">対象外</span>' : failed ? '<span class="badge danger">違反</span>' : '<span class="badge ok">合格</span>'}</td>
+      <td>${num(rule.passed_area_count)} / ${num(rule.applicable_area_count)}</td>
+      <td>${num(rule.violation_count)}</td>
+      <td>${(rule.message_examples || []).map(esc).join("<br>")}</td>
+    </tr>`;
+  }).join("");
+  app.innerHTML = `
+    <p><a href="#/files?statcode=${encodeURIComponent(r.statcode)}">← ファイル一覧</a></p>
+    <h1>${esc(r.table_name || "(表名なし)")}</h1>
+    <p class="lead">${esc(r.statname)} / ${esc(r.survey_date || "")}</p>
+    <p>${formatBadge(r)} ${statusBadge(r)}</p>
+    ${r.converted ? '<p class="notice">このスコアは、XLSをXLSXへ変換したファイルに対する評価です。</p>' : ""}
+    ${r.status !== "succeeded" ? `<div class="error"><strong>評価失敗</strong><br>${esc(r.error || "理由は記録されていません。")}</div>` : `
+      <div class="cards">${levelCard(r, "l1")}${levelCard(r, "l2")}${levelCard(r, "l3")}</div>
+      <p class="muted">合格数／評価対象数はルール数ではなく、Harunobuが検出した評価対象エリア単位の合算です。</p>`}
+    <section class="panel"><h2>ファイル情報</h2><dl class="definition-list">
+      <dt>statInfId</dt><dd><code>${esc(r.stat_inf_id)}</code></dd>
+      <dt>resource_id</dt><dd><code>${esc(r.resource_id)}</code></dd>
+      <dt>政府統計コード</dt><dd>${esc(r.statcode)}</dd>
+      <dt>府省</dt><dd>${esc(r.kikanname || "—")}</dd>
+      <dt>元形式</dt><dd>${esc((r.original_format || "不明").toUpperCase())}${r.converted ? "（XLSXへ変換して評価）" : ""}</dd>
+      <dt>シート数 / 検出エリア数</dt><dd>${num(r.sheet_count)} / ${num(r.area_count)}</dd>
+      <dt>Harunobu</dt><dd>${esc(r.harunobu_version || "—")} / ${esc(r.harunobu_mode || "—")} / AI補助なし</dd>
+      <dt>評価日時</dt><dd>${esc(r.evaluated_at || "—")}</dd>
+      <dt>元ファイルSHA-256</dt><dd><code>${esc(r.source_sha256 || "—")}</code></dd>
+      <dt>e-Stat</dt><dd>${safeLink(r.landing_page, "ランディングページ")} / ${safeLink(r.download_url, "元ファイル")}</dd>
+    </dl></section>
+    ${rules.length ? `<h2>全ルールの判定結果</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ルール</th><th>内容</th><th>重大度</th><th>判定</th><th>合格 / 対象エリア</th><th>違反件数</th><th>メッセージ例</th></tr></thead>
+        <tbody>${ruleRows}</tbody>
+      </table></div>` : ""}`;
+}
+
+function renderRules() {
+  const groups = [1, 2, 3].map((level) => {
+    const rows = Object.entries(RULE_NAMES)
+      .filter(([id]) => id.startsWith(`L${level}-`))
+      .map(([id, name]) => `<tr><td><code>${id}</code></td><td>${esc(name)}</td></tr>`).join("");
+    return `<section class="panel"><h2>Level ${level}</h2>
+      <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  }).join("");
+  app.innerHTML = `
+    <h1>スコアのルール</h1>
+    <p class="lead">HarunobuはLevel 1〜3をそれぞれ100点満点で評価します。総合スコアは算出しません。</p>
+    <section class="panel"><h2>減点方法</h2>
+      <ul>
+        <li>重大度FATALのルールに違反すると、そのレベルは強制的に0点になります。</li>
+        <li>それ以外は、違反したルールの重大度に応じた固定点数を100点から差し引きます。</li>
+        <li>対象外として実行されなかったルールは減点しません。</li>
+        <li>AI補助は使用していません。</li>
+        <li>XLSはXLSXへ変換して評価し、変換後ファイルのスコアとして表示します。</li>
+      </ul>
+      <p>詳しくは${safeLink("https://www.digital.go.jp/resources/machine-readability-rule/harunobu", "デジタル庁のHarunobuページ")}を参照してください。</p>
+    </section>
+    <div class="grid-2">${groups}</div>`;
+}
+
+async function route() {
+  const token = ++routeToken;
+  const hash = location.hash || "#/";
+  const [path, queryString = ""] = hash.slice(1).split("?");
+  const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
+  app.innerHTML = '<p class="loading">データを読み込んでいます…</p>';
+  try {
+    if (parts.length === 0) await renderOverview();
+    else if (parts[0] === "surveys" && parts.length === 1) await renderSurveys();
+    else if (parts[0] === "surveys" && parts.length === 2) await renderSurvey(parts[1]);
+    else if (parts[0] === "files" && parts.length === 1) await renderFiles(new URLSearchParams(queryString), token);
+    else if (parts[0] === "files" && parts.length === 2) await renderFileDetail(parts[1]);
+    else if (parts[0] === "rules") renderRules();
+    else throw new Error("ページが見つかりません。");
+  } catch (error) {
+    console.error(error);
+    app.innerHTML = `<h1>表示できませんでした</h1><div class="error">${esc(error.message || error)}</div>`;
+  }
+  app.focus({ preventScroll: true });
+}
+
+document.querySelector("#id-search").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const id = document.querySelector("#id-query").value.trim();
+  if (id) location.hash = `#/files/${encodeURIComponent(id)}`;
+});
+window.addEventListener("hashchange", route);
+route();

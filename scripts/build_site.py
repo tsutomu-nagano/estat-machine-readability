@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Build the static Harunobu results site into dist/.
+
+The repository stores Parquet payloads base64-encoded.  This script decodes
+them, consolidates append-only parts, and writes browser-readable Parquet plus
+small JSON aggregates for the overview page.
+"""
+
+from __future__ import annotations
+
+import base64
+import collections
+import io
+import json
+import shutil
+import statistics
+import subprocess
+import urllib.request
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+SITE = ROOT / "site"
+DIST = ROOT / "dist"
+
+
+def read_b64_parquet(path: Path) -> pa.Table:
+    return pq.read_table(io.BytesIO(base64.b64decode(path.read_bytes())))
+
+
+def write_parquet(table: pa.Table, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(table, path, compression="zstd")
+
+
+def latest_rows(parts: list[Path], key_fields: tuple[str, ...]) -> list[dict]:
+    """Return the last row for each key, preserving first-seen key order."""
+    rows: dict[tuple, dict] = {}
+    order: list[tuple] = []
+    for part in parts:
+        for row in read_b64_parquet(part).to_pylist():
+            key = tuple(row.get(field) for field in key_fields)
+            if key not in rows:
+                order.append(key)
+            rows[key] = row
+    return [rows[key] for key in order]
+
+
+def score_summary(rows: list[dict], field: str) -> dict:
+    values = [row[field] for row in rows if row.get(field) is not None]
+    buckets = [0] * 10
+    for value in values:
+        buckets[min(9, max(0, int(value) // 10))] += 1
+    return {
+        "count": len(values),
+        "mean": round(statistics.fmean(values), 2) if values else None,
+        "median": statistics.median(values) if values else None,
+        "buckets": buckets,
+    }
+
+
+def main() -> None:
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(SITE, DIST, ignore=shutil.ignore_patterns("README.md"))
+    vendor_source = ROOT / "node_modules" / "@duckdb" / "duckdb-wasm" / "dist"
+    vendor_files = [
+        "duckdb-browser-mvp.worker.js",
+        "duckdb-mvp.wasm",
+    ]
+    vendor_dest = DIST / "vendor" / "duckdb"
+    vendor_dest.mkdir(parents=True)
+    for name in vendor_files:
+        source = vendor_source / name
+        if not source.exists():
+            raise FileNotFoundError(
+                f"{source} がありません。先に npm install を実行してください。"
+            )
+        shutil.copy2(source, vendor_dest / name)
+    (DIST / "duckdb-entry.js").unlink(missing_ok=True)
+    esbuild = ROOT / "node_modules" / ".bin" / "esbuild"
+    if not esbuild.exists():
+        raise FileNotFoundError(f"{esbuild} がありません。先に npm install を実行してください。")
+    subprocess.run(
+        [
+            str(esbuild),
+            str(SITE / "duckdb-entry.js"),
+            "--bundle",
+            "--format=esm",
+            "--platform=browser",
+            f"--outfile={vendor_dest / 'duckdb-browser.bundle.mjs'}",
+        ],
+        check=True,
+        cwd=ROOT,
+    )
+    extension_dest = DIST / "duckdb-extensions" / "v1.1.1" / "wasm_mvp"
+    extension_dest.mkdir(parents=True)
+    extension_url = (
+        "https://extensions.duckdb.org/v1.1.1/wasm_mvp/"
+        "parquet.duckdb_extension.wasm"
+    )
+    request = urllib.request.Request(
+        extension_url,
+        headers={"User-Agent": "Mozilla/5.0 estat-machine-readability site build"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        (extension_dest / "parquet.duckdb_extension.wasm").write_bytes(response.read())
+    out_data = DIST / "data"
+    out_data.mkdir(parents=True)
+
+    source_manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+    parts = source_manifest.get("parts", [])
+    file_parts = [ROOT / p["path"] for p in parts if p.get("kind") == "files"]
+    rule_parts = [ROOT / p["path"] for p in parts if p.get("kind") == "rule_results"]
+    if not file_parts:
+        file_parts = sorted(DATA.glob("files/**/part-*.parquet.b64"))
+    if not rule_parts:
+        rule_parts = sorted(DATA.glob("rule_results/**/part-*.parquet.b64"))
+
+    surveys = read_b64_parquet(DATA / "surveys.parquet.b64")
+    write_parquet(surveys, out_data / "surveys.parquet")
+
+    files = latest_rows(file_parts, ("resource_id",))
+    files.sort(key=lambda r: (r.get("statcode") or "", r.get("survey_date") or "", r.get("resource_id") or ""))
+    file_schema = read_b64_parquet(file_parts[0]).schema if file_parts else pa.schema([])
+    write_parquet(pa.Table.from_pylist(files, schema=file_schema), out_data / "files.parquet")
+
+    rules = latest_rows(rule_parts, ("resource_id", "rule_id"))
+    rules.sort(key=lambda r: (r.get("stat_inf_id") or "", r.get("rule_id") or ""))
+    rule_schema = read_b64_parquet(rule_parts[0]).schema if rule_parts else pa.schema([])
+    write_parquet(pa.Table.from_pylist(rules, schema=rule_schema), out_data / "rule_results.parquet")
+
+    index_rows = [
+        {
+            "stat_inf_id": row.get("stat_inf_id"),
+            "resource_id": row.get("resource_id"),
+            "statcode": row.get("statcode"),
+        }
+        for row in files
+    ]
+    write_parquet(pa.Table.from_pylist(index_rows), out_data / "file_index.parquet")
+
+    succeeded = [r for r in files if r.get("status") == "succeeded"]
+    failed_rules: collections.Counter[str] = collections.Counter()
+    for row in succeeded:
+        failed_rules.update(row.get("failed_rules") or [])
+    forced_zero = {
+        level: sum(1 for r in succeeded if r.get(f"{level}_forced_zero"))
+        for level in ("l1", "l2", "l3")
+    }
+    overview = {
+        "updated_at": source_manifest.get("updated_at"),
+        "catalog_snapshot": source_manifest.get("catalog_snapshot"),
+        "target_total": source_manifest.get("target_total"),
+        "attempted_total": len(files),
+        "succeeded_total": len(succeeded),
+        "failed_total": len(files) - len(succeeded),
+        "coverage": (len(files) / source_manifest["target_total"])
+        if source_manifest.get("target_total")
+        else None,
+        "survey_total": surveys.num_rows,
+        "survey_attempted": sum(1 for r in surveys.to_pylist() if r.get("attempted_count")),
+        "original_format_counts": dict(collections.Counter(r.get("original_format") or "unknown" for r in files)),
+        "converted_total": sum(1 for r in files if r.get("converted")),
+        "scores": {level: score_summary(succeeded, f"{level}_score") for level in ("l1", "l2", "l3")},
+        "forced_zero": forced_zero,
+        "failed_rule_ranking": [
+            {"rule_id": rule_id, "count": count}
+            for rule_id, count in failed_rules.most_common()
+        ],
+    }
+    (out_data / "overview.json").write_text(
+        json.dumps(overview, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    manifest = {
+        **source_manifest,
+        "site_data": {
+            "files_rows": len(files),
+            "rule_results_rows": len(rules),
+            "surveys_rows": surveys.num_rows,
+        },
+    }
+    (out_data / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"Built {DIST}: {len(files)} files, {len(rules)} rule results, {surveys.num_rows} surveys")
+
+
+if __name__ == "__main__":
+    main()
