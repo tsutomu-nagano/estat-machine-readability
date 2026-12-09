@@ -1,4 +1,5 @@
 const app = document.querySelector("#app");
+const BUILD_VERSION = "__BUILD_VERSION__";
 const RULE_NAMES = {
   "L1-01": "ファイル形式", "L1-02": "1シート1表", "L1-03": "データの分断",
   "L1-04": "データ範囲外の情報", "L1-05": "列見出し", "L1-06": "整形のための空白・改行",
@@ -34,7 +35,9 @@ function sqlString(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
 function dataUrl(path) {
-  return new URL(path, document.baseURI).href;
+  const url = new URL(path, document.baseURI);
+  url.searchParams.set("v", BUILD_VERSION);
+  return url.href;
 }
 function safeLink(url, label) {
   if (!url || !/^https?:\/\//.test(url)) return esc(label);
@@ -106,7 +109,7 @@ function parquet(path) {
 }
 async function getOverview() {
   if (!overviewPromise) {
-    overviewPromise = fetch(dataUrl("data/overview.json")).then((res) => {
+    overviewPromise = fetch(dataUrl("data/overview.json"), { cache: "no-cache" }).then((res) => {
       if (!res.ok) throw new Error(`overview.json: HTTP ${res.status}`);
       return res.json();
     });

@@ -16,6 +16,7 @@ import shutil
 import statistics
 import subprocess
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pyarrow as pa
@@ -81,6 +82,13 @@ def main() -> None:
             )
         shutil.copy2(source, vendor_dest / name)
     (DIST / "duckdb-entry.js").unlink(missing_ok=True)
+    build_version = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    for name in ("index.html", "app.js"):
+        path = DIST / name
+        path.write_text(
+            path.read_text(encoding="utf-8").replace("__BUILD_VERSION__", build_version),
+            encoding="utf-8",
+        )
     font_source = ROOT / "node_modules" / "@fontsource-variable" / "noto-sans-jp"
     font_dest = DIST / "vendor" / "noto-sans-jp"
     if not (font_source / "index.css").exists():
