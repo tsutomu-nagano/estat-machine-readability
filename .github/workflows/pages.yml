@@ -11,6 +11,10 @@ on:
       - "package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Evaluate e-Stat files"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -23,9 +27,12 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
