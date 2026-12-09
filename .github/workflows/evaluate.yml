@@ -3,7 +3,7 @@ name: Evaluate e-Stat files
 on:
   schedule:
     # Every 6 hours (UTC), offset from the top of the hour.
-    - cron: "17 */6 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       limit:
