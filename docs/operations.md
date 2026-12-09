@@ -43,6 +43,10 @@ data/
 
 ## 実行
 
+通常はGitHub Actions（`.github/workflows/evaluate.yml`）が6時間ごとに最大250件を処理し、結果を `main` へcommitします。手動実行では件数とダウンロード開始間隔を指定できます。HTTP 403、429、503で停止した後は、定期実行では再試行せず、手動実行するまで止まります。
+
+ローカルで実行する場合は次のとおりです。
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
