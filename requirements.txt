@@ -1,0 +1,2 @@
+pyarrow>=17
+harunobu @ git+https://github.com/digital-go-jp/machine_readability_rule.git@bf1ae3fd587528cd4390454cb2d9e3dccab86e1e

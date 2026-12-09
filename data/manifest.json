@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-09T12:16:24+09:00",
+  "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
+  "catalog_snapshot": "2026-08-13",
+  "target_total": 1001341,
+  "attempted_total": 20,
+  "status_counts": {
+    "succeeded": 20
+  },
+  "harunobu_mode": "thorough",
+  "ai_disabled": true,
+  "download_policy": {
+    "concurrency": 1,
+    "min_interval_seconds": 2.0,
+    "max_bytes_per_file": 52428800,
+    "stop_http_codes": [
+      403,
+      429,
+      503
+    ]
+  },
+  "last_batch_stopped_reason": null,
+  "encoding": "Parquet bytes base64-encoded as *.parquet.b64",
+  "parts": [
+    {
+      "kind": "files",
+      "statcode": "00000002",
+      "path": "data/files/statcode=00000002/part-000001.parquet.b64",
+      "rows": 20,
+      "parquet_bytes": 15727,
+      "encoded_bytes": 21248,
+      "sha256": "a7bb08a60b4c7a36ea5854b269e3bb32569c0b8915ccf15f99f949641f2b48fe"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00000002",
+      "path": "data/rule_results/statcode=00000002/part-000001.parquet.b64",
+      "rows": 560,
+      "parquet_bytes": 12929,
+      "encoded_bytes": 17467,
+      "sha256": "5254af41b1e372b37c62907cf79565f72e4cc21efa4fecf9c2e47ba7b16e61eb"
+    }
+  ]
+}
