@@ -343,7 +343,7 @@ def run_analyze_subprocess(path: Path, timeout: float) -> dict:
     return json.loads(result.stdout)
 
 
-def base_row(resource: dict) -> dict:
+def base_row(resource: dict, attempts: int = 1) -> dict:
     url = clean(resource.get("URL"))
     stat_inf_id, file_kind = parse_stat_inf_id(url)
     return {
@@ -364,7 +364,7 @@ def base_row(resource: dict) -> dict:
         "converted": False,
         "status": "failed",
         "error": None,
-        "attempts": 1,
+        "attempts": attempts,
         "source_size": None,
         "source_sha256": None,
         "sheet_count": None,
@@ -382,8 +382,8 @@ def base_row(resource: dict) -> dict:
     }
 
 
-def process_resource(resource: dict, args) -> tuple[dict, list[dict]]:
-    row = base_row(resource)
+def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, list[dict]]:
+    row = base_row(resource, attempts)
     rule_rows: list[dict] = []
     with tempfile.TemporaryDirectory(prefix="estat-mr-") as tmp:
         workdir = Path(tmp)
@@ -412,7 +412,16 @@ def process_resource(resource: dict, args) -> tuple[dict, list[dict]]:
             row["error"] = f"{exc.cmd[0]} timed out after {exc.timeout}s"[:500]
             return row, rule_rows
         except Exception as exc:  # per-file failures are recorded, not fatal
-            row["status"] = "failed"
+            message = str(exc)
+            if message.startswith("too_large"):
+                row["status"] = "too_large"
+            elif re.fullmatch(r"HTTP \d{3}", message):
+                code = int(message.removeprefix("HTTP "))
+                # Transient server errors are retryable; other HTTP errors
+                # (for example a removed file) are treated as permanent.
+                row["status"] = "failed" if code in {408, 425, 500, 502, 504} else f"http_{code}"
+            else:
+                row["status"] = "failed"
             row["error"] = f"{type(exc).__name__}: {exc}"[:500]
             return row, rule_rows
 
@@ -440,6 +449,32 @@ def process_resource(resource: dict, args) -> tuple[dict, list[dict]]:
             **rule,
         })
     return row, rule_rows
+
+
+def latest_rows(rows: list[dict]) -> list[dict]:
+    """Collapse appended retry history to the newest row per resource."""
+    latest: dict[str, dict] = {}
+    for row in rows:
+        resource_id = row["resource_id"]
+        previous = latest.get(resource_id)
+        if previous is None or (row.get("evaluated_at") or "") >= (previous.get("evaluated_at") or ""):
+            latest[resource_id] = row
+    return list(latest.values())
+
+
+def is_retryable(row: dict) -> bool:
+    if row.get("status") not in ("failed", "timeout"):
+        return False
+    if (row.get("attempts") or 1) >= 3:
+        return False
+    evaluated_at = row.get("evaluated_at")
+    if not evaluated_at:
+        return True
+    try:
+        last = datetime.fromisoformat(evaluated_at)
+    except ValueError:
+        return True
+    return datetime.now(JST) - last >= timedelta(days=1)
 
 
 def survey_rows(surveys: list[dict], file_rows: list[dict]) -> list[dict]:
@@ -550,9 +585,13 @@ def main() -> int:
         parser.error("--min-interval must not be negative")
 
     resources, surveys = load_catalog(args.catalog_dir)
-    existing = load_existing_files()
-    attempted_ids = {r["resource_id"] for r in existing}
-    pending = [r for r in resources if clean(r.get("@id")) not in attempted_ids]
+    existing = latest_rows(load_existing_files())
+    existing_by_id = {r["resource_id"]: r for r in existing}
+    pending = [
+        r for r in resources
+        if clean(r.get("@id")) not in existing_by_id
+        or is_retryable(existing_by_id[clean(r.get("@id"))])
+    ]
     batch = pending[:args.limit]
     print(json.dumps({
         "target_total": len(resources),
@@ -572,7 +611,8 @@ def main() -> int:
             time.sleep(wait)
         last_start = time.monotonic()
         try:
-            row, rule_rows = process_resource(resource, args)
+            previous = existing_by_id.get(clean(resource.get("@id")))
+            row, rule_rows = process_resource(resource, args, (previous.get("attempts") or 0) + 1 if previous else 1)
         except StopBatch as exc:
             stopped_reason = str(exc)
             print(f"STOP: {stopped_reason}", flush=True)
@@ -604,7 +644,7 @@ def main() -> int:
             path = REPO_ROOT / "data/rule_results" / f"statcode={statcode}" / f"part-{part:06d}.parquet.b64"
             changed.append(write_b64_parquet(path, rows, RULE_SCHEMA)["path"])
 
-    all_files = existing + new_files
+    all_files = latest_rows(existing + new_files)
     surveys_path = REPO_ROOT / "data" / "surveys.parquet.b64"
     changed.append(write_b64_parquet(surveys_path, survey_rows(surveys, all_files), SURVEY_SCHEMA)["path"])
     manifest_path = write_manifest(surveys, all_files, args, stopped_reason)
