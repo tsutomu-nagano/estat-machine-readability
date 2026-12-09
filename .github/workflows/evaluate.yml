@@ -9,7 +9,7 @@ on:
       limit:
         description: Maximum files in this run
         required: true
-        default: "250"
+        default: "1000"
         type: string
       min_interval:
         description: Minimum seconds between download starts
@@ -27,10 +27,10 @@ concurrency:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     env:
       HARUNOBU_AI_DISABLED: "1"
-      BATCH_LIMIT: ${{ inputs.limit || '250' }}
+      BATCH_LIMIT: ${{ inputs.limit || '1000' }}
       MIN_INTERVAL: ${{ inputs.min_interval || '2' }}
     steps:
       - name: Check out results repository
