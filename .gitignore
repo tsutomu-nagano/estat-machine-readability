@@ -1,0 +1,17 @@
+# Downloaded / converted source files are not stored in this repository.
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+*.tsv
+
+# Per-file detailed evaluation output is not stored in this repository.
+*.harunobu.json
+harunobu-result*.json
+
+# Local environment
+.env
+.venv/
+__pycache__/
+node_modules/
+.DS_Store
