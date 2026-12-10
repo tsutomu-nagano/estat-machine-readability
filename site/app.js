@@ -156,9 +156,13 @@ async function renderOverview() {
     <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>ファイル数</th></tr></thead><tbody>${ranking}</tbody></table></div>`;
 }
 
-function metricBar(label, value, display, className = "") {
-  const width = value == null ? 0 : Math.max(0, Math.min(100, Number(value)));
-  return `<div class="metric-row"><span>${label}</span><span class="metric-bar ${className}"><span style="width:${width}%"></span></span><strong>${display}</strong></div>`;
+function waffleMetric(label, value, display, danger = false) {
+  const clamped = value == null ? 0 : Math.max(0, Math.min(100, Number(value)));
+  const filled = Math.round(clamped);
+  const ratio = clamped / 100;
+  const color = `hsl(${danger ? 0 : 173} ${25 + 65 * ratio}% ${82 - 42 * ratio}%)`;
+  const cells = Array.from({ length: 100 }, (_, i) => `<i style="background:${i < filled ? color : "#e3e8f0"}"></i>`).join("");
+  return `<div class="waffle-metric"><span>${label}</span><strong>${display}</strong><span class="waffle" aria-label="${label} ${display}">${cells}</span></div>`;
 }
 
 async function renderMinistries() {
@@ -168,11 +172,11 @@ async function renderMinistries() {
       <div class="ministry-head"><h2>${esc(r.kikanname || "—")}</h2><span class="badge">${num(r.survey_count)}調査</span></div>
       <div class="ministry-count">${num(r.attempted_count)}<span> / ${num(r.target_count)}件</span></div>
       <div class="ministry-metrics">
-      ${metricBar("カバー率", (r.coverage || 0) * 100, pct(r.coverage, 2))}
-      ${metricBar("L1平均", r.l1_mean, esc(r.l1_mean ?? "—"))}
-      ${metricBar("L2平均", r.l2_mean, esc(r.l2_mean ?? "—"))}
-      ${metricBar("L3平均", r.l3_mean, esc(r.l3_mean ?? "—"))}
-      ${metricBar("強制0点率", (r.forced_zero_rate || 0) * 100, pct(r.forced_zero_rate), "danger-bar")}
+      ${waffleMetric("カバー率", (r.coverage || 0) * 100, pct(r.coverage, 2))}
+      ${waffleMetric("L1 表の形", r.l1_mean, esc(r.l1_mean ?? "—"))}
+      ${waffleMetric("L2 データの整い", r.l2_mean, esc(r.l2_mean ?? "—"))}
+      ${waffleMetric("L3 意味", r.l3_mean, esc(r.l3_mean ?? "—"))}
+      ${waffleMetric("強制0点率", (r.forced_zero_rate || 0) * 100, pct(r.forced_zero_rate), true)}
       </div>
       <p class="muted">成功 ${num(r.succeeded_count)}件 / 失敗 ${num(r.failed_count)}件</p>
     </section>`).join("");
