@@ -281,7 +281,7 @@ code {
   .definition-list dd { padding-top: 2px; }
 }
 
-.ministry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:26px 0}
+.ministry-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:26px 0}
 .ministry-card{background:var(--surface);border:1px solid rgba(215,224,232,.9);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
 .ministry-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
 .ministry-head h2{margin:0}
@@ -292,3 +292,10 @@ code {
 .metric-bar{height:11px;background:#e7eef3;border-radius:999px;overflow:hidden}
 .metric-bar>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#35c4b5)}
 .metric-bar.danger-bar>span{background:linear-gradient(90deg,#e46a5e,#b42318)}
+
+.ministry-card{display:grid;grid-template-columns:minmax(190px,260px) 1fr;column-gap:28px;align-items:center}
+.ministry-head{grid-column:1}
+.ministry-count{grid-column:1}
+.ministry-metrics{grid-column:2;grid-row:1/4;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:26px}
+.ministry-card .muted{grid-column:1;margin:0}
+@media(max-width:760px){.ministry-card{grid-template-columns:1fr}.ministry-metrics{grid-column:1;grid-row:auto}}

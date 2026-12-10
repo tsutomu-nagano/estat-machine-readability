@@ -167,11 +167,13 @@ async function renderMinistries() {
     <section class="ministry-card">
       <div class="ministry-head"><h2>${esc(r.kikanname || "—")}</h2><span class="badge">${num(r.survey_count)}調査</span></div>
       <div class="ministry-count">${num(r.attempted_count)}<span> / ${num(r.target_count)}件</span></div>
+      <div class="ministry-metrics">
       ${metricBar("カバー率", (r.coverage || 0) * 100, pct(r.coverage, 2))}
       ${metricBar("L1平均", r.l1_mean, esc(r.l1_mean ?? "—"))}
       ${metricBar("L2平均", r.l2_mean, esc(r.l2_mean ?? "—"))}
       ${metricBar("L3平均", r.l3_mean, esc(r.l3_mean ?? "—"))}
       ${metricBar("強制0点率", (r.forced_zero_rate || 0) * 100, pct(r.forced_zero_rate), "danger-bar")}
+      </div>
       <p class="muted">成功 ${num(r.succeeded_count)}件 / 失敗 ${num(r.failed_count)}件</p>
     </section>`).join("");
   app.innerHTML = `
