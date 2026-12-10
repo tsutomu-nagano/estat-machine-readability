@@ -309,3 +309,11 @@ code {
 @media(max-width:1100px){.ministry-metrics{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){.ministry-card{grid-template-columns:1fr}.ministry-metrics{grid-column:1;grid-template-columns:repeat(2,1fr);margin-top:20px}}
 @media(max-width:420px){.ministry-metrics{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .ministry-metrics{grid-template-columns:1fr;gap:16px}
+  .waffle-metric{display:grid;grid-template-columns:128px 72px 1fr;gap:12px;align-items:center}
+  .waffle-metric strong{margin:0}
+  .waffle{grid-template-columns:repeat(20,1fr);gap:2px}
+  .waffle i{width:auto;height:auto;aspect-ratio:1}
+}
+@media(max-width:420px){.waffle-metric{grid-template-columns:112px 64px 1fr;gap:9px}}
