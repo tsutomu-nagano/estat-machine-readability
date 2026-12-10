@@ -63,6 +63,42 @@ def score_summary(rows: list[dict], field: str) -> dict:
     }
 
 
+def ministry_summary(surveys: list[dict], files: list[dict]) -> list[dict]:
+    by_ministry: dict[tuple[str | None, str | None], dict] = {}
+    for survey in surveys:
+        key = (survey.get("kikancode"), survey.get("kikanname"))
+        item = by_ministry.setdefault(key, {
+            "kikancode": key[0], "kikanname": key[1],
+            "survey_count": 0, "target_count": 0, "attempted_count": 0,
+            "succeeded_count": 0, "failed_count": 0,
+        })
+        item["survey_count"] += 1
+        for field in ("target_count", "attempted_count", "succeeded_count", "failed_count"):
+            item[field] += survey.get(field) or 0
+    succeeded_by_ministry: dict[tuple[str | None, str | None], list[dict]] = collections.defaultdict(list)
+    for row in files:
+        if row.get("status") == "succeeded":
+            succeeded_by_ministry[(row.get("kikancode"), row.get("kikanname"))].append(row)
+    output = []
+    for key, item in by_ministry.items():
+        succeeded = succeeded_by_ministry.get(key, [])
+        means = {}
+        for level in ("l1", "l2", "l3"):
+            values = [r[f"{level}_score"] for r in succeeded if r.get(f"{level}_score") is not None]
+            means[f"{level}_mean"] = round(statistics.fmean(values), 2) if values else None
+        forced = sum(
+            1 for r in succeeded
+            if r.get("l1_forced_zero") or r.get("l2_forced_zero") or r.get("l3_forced_zero")
+        )
+        output.append({
+            **item, **means,
+            "coverage": round(item["attempted_count"] / item["target_count"], 6)
+            if item["target_count"] else None,
+            "forced_zero_rate": round(forced / len(succeeded), 6) if succeeded else None,
+        })
+    return sorted(output, key=lambda r: (-r["attempted_count"], r["kikancode"] or ""))
+
+
 def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -184,6 +220,7 @@ def main() -> None:
         "converted_total": sum(1 for r in files if r.get("converted")),
         "scores": {level: score_summary(succeeded, f"{level}_score") for level in ("l1", "l2", "l3")},
         "forced_zero": forced_zero,
+        "ministries": ministry_summary(surveys.to_pylist(), files),
         "failed_rule_ranking": [
             {"rule_id": rule_id, "count": count}
             for rule_id, count in failed_rules.most_common()

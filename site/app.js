@@ -132,6 +132,12 @@ function distribution(title, summary) {
 
 async function renderOverview() {
   const o = await getOverview();
+  const ministries = (o.ministries || []).map((r) => `
+    <tr><td>${esc(r.kikanname || "—")}</td><td>${num(r.survey_count)}</td>
+    <td>${num(r.attempted_count)} / ${num(r.target_count)}</td><td>${pct(r.coverage, 2)}</td>
+    <td>${num(r.succeeded_count)} / ${num(r.failed_count)}</td>
+    <td>${esc(r.l1_mean ?? "—")}</td><td>${esc(r.l2_mean ?? "—")}</td><td>${esc(r.l3_mean ?? "—")}</td>
+    <td>${pct(r.forced_zero_rate)}</td></tr>`).join("");
   const ranking = (o.failed_rule_ranking || []).slice(0, 15).map((r) => `
     <tr><td><code>${esc(r.rule_id)}</code></td><td>${esc(RULE_NAMES[r.rule_id] || "")}</td><td>${num(r.count)}</td></tr>`).join("");
   app.innerHTML = `
@@ -152,6 +158,8 @@ async function renderOverview() {
         <p class="muted">重大度FATALのルールに違反すると、そのレベルのスコアは0点になります。</p>
       </section>
     </div>
+    <h2>府省別サマリー</h2>
+    <div class="table-wrap"><table><thead><tr><th>府省</th><th>調査数</th><th>評価済み / 対象</th><th>カバー率</th><th>成功 / 失敗</th><th>L1平均</th><th>L2平均</th><th>L3平均</th><th>強制0点率</th></tr></thead><tbody>${ministries}</tbody></table></div>
     <h2>失敗ルールランキング</h2>
     <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>ファイル数</th></tr></thead><tbody>${ranking}</tbody></table></div>`;
 }
