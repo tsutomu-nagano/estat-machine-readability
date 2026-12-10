@@ -36,7 +36,7 @@ function sqlString(value) {
 }
 function dataUrl(path) {
   const url = new URL(path, document.baseURI);
-  url.searchParams.set("v", BUILD_VERSION);
+  if (path.startsWith("data/")) url.searchParams.set("v", BUILD_VERSION);
   return url.href;
 }
 function safeLink(url, label) {
