@@ -132,12 +132,6 @@ function distribution(title, summary) {
 
 async function renderOverview() {
   const o = await getOverview();
-  const ministries = (o.ministries || []).map((r) => `
-    <tr><td>${esc(r.kikanname || "—")}</td><td>${num(r.survey_count)}</td>
-    <td>${num(r.attempted_count)} / ${num(r.target_count)}</td><td>${pct(r.coverage, 2)}</td>
-    <td>${num(r.succeeded_count)} / ${num(r.failed_count)}</td>
-    <td>${esc(r.l1_mean ?? "—")}</td><td>${esc(r.l2_mean ?? "—")}</td><td>${esc(r.l3_mean ?? "—")}</td>
-    <td>${pct(r.forced_zero_rate)}</td></tr>`).join("");
   const ranking = (o.failed_rule_ranking || []).slice(0, 15).map((r) => `
     <tr><td><code>${esc(r.rule_id)}</code></td><td>${esc(RULE_NAMES[r.rule_id] || "")}</td><td>${num(r.count)}</td></tr>`).join("");
   app.innerHTML = `
@@ -158,10 +152,32 @@ async function renderOverview() {
         <p class="muted">重大度FATALのルールに違反すると、そのレベルのスコアは0点になります。</p>
       </section>
     </div>
-    <h2>府省別サマリー</h2>
-    <div class="table-wrap"><table><thead><tr><th>府省</th><th>調査数</th><th>評価済み / 対象</th><th>カバー率</th><th>成功 / 失敗</th><th>L1平均</th><th>L2平均</th><th>L3平均</th><th>強制0点率</th></tr></thead><tbody>${ministries}</tbody></table></div>
     <h2>失敗ルールランキング</h2>
     <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>ファイル数</th></tr></thead><tbody>${ranking}</tbody></table></div>`;
+}
+
+function metricBar(label, value, display, className = "") {
+  const width = value == null ? 0 : Math.max(0, Math.min(100, Number(value)));
+  return `<div class="metric-row"><span>${label}</span><span class="metric-bar ${className}"><span style="width:${width}%"></span></span><strong>${display}</strong></div>`;
+}
+
+async function renderMinistries() {
+  const o = await getOverview();
+  const cards = (o.ministries || []).map((r) => `
+    <section class="ministry-card">
+      <div class="ministry-head"><h2>${esc(r.kikanname || "—")}</h2><span class="badge">${num(r.survey_count)}調査</span></div>
+      <div class="ministry-count">${num(r.attempted_count)}<span> / ${num(r.target_count)}件</span></div>
+      ${metricBar("カバー率", (r.coverage || 0) * 100, pct(r.coverage, 2))}
+      ${metricBar("L1平均", r.l1_mean, esc(r.l1_mean ?? "—"))}
+      ${metricBar("L2平均", r.l2_mean, esc(r.l2_mean ?? "—"))}
+      ${metricBar("L3平均", r.l3_mean, esc(r.l3_mean ?? "—"))}
+      ${metricBar("強制0点率", (r.forced_zero_rate || 0) * 100, pct(r.forced_zero_rate), "danger-bar")}
+      <p class="muted">成功 ${num(r.succeeded_count)}件 / 失敗 ${num(r.failed_count)}件</p>
+    </section>`).join("");
+  app.innerHTML = `
+    <h1>府省別サマリー</h1>
+    <p class="lead">府省ごとの評価進捗と平均スコアです。最終更新：${esc(o.updated_at || "—")}</p>
+    <div class="ministry-grid">${cards}</div>`;
 }
 
 async function renderSurveys() {
@@ -396,6 +412,7 @@ async function route() {
   app.innerHTML = '<p class="loading">データを読み込んでいます…</p>';
   try {
     if (parts.length === 0) await renderOverview();
+    else if (parts[0] === "ministries" && parts.length === 1) await renderMinistries();
     else if (parts[0] === "surveys" && parts.length === 1) await renderSurveys();
     else if (parts[0] === "surveys" && parts.length === 2) await renderSurvey(parts[1]);
     else if (parts[0] === "files" && parts.length === 1) await renderFiles(new URLSearchParams(queryString), token);

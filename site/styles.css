@@ -280,3 +280,15 @@ code {
   .definition-list dt { padding-bottom: 0; border-bottom: 0; }
   .definition-list dd { padding-top: 2px; }
 }
+
+.ministry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:26px 0}
+.ministry-card{background:var(--surface);border:1px solid rgba(215,224,232,.9);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.ministry-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.ministry-head h2{margin:0}
+.ministry-count{margin:10px 0 16px;color:var(--navy);font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums}
+.ministry-count span{color:var(--muted);font-size:.95rem;font-weight:600}
+.metric-row{display:grid;grid-template-columns:82px 1fr 72px;gap:10px;align-items:center;margin:8px 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+.metric-row strong{text-align:right;color:var(--navy)}
+.metric-bar{height:11px;background:#e7eef3;border-radius:999px;overflow:hidden}
+.metric-bar>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#35c4b5)}
+.metric-bar.danger-bar>span{background:linear-gradient(90deg,#e46a5e,#b42318)}
