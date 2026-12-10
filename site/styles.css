@@ -317,3 +317,10 @@ code {
   .waffle i{width:auto;height:auto;aspect-ratio:1}
 }
 @media(max-width:420px){.waffle-metric{grid-template-columns:112px 64px 1fr;gap:9px}}
+@media(max-width:760px){
+  .waffle-metric{grid-template-columns:140px 1fr;column-gap:16px;row-gap:0}
+  .waffle-metric>span:first-child{grid-column:1;grid-row:1}
+  .waffle-metric strong{grid-column:1;grid-row:2;margin:4px 0 0}
+  .waffle-metric .waffle{grid-column:2;grid-row:1/3}
+}
+@media(max-width:420px){.waffle-metric{grid-template-columns:128px 1fr}}
