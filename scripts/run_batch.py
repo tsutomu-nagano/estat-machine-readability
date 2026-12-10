@@ -610,6 +610,7 @@ def main() -> int:
         if last_start and wait > 0:
             time.sleep(wait)
         last_start = time.monotonic()
+        started_at = now_iso()
         try:
             previous = existing_by_id.get(clean(resource.get("@id")))
             row, rule_rows = process_resource(resource, args, (previous.get("attempts") or 0) + 1 if previous else 1)
@@ -620,6 +621,7 @@ def main() -> int:
         new_files.append(row)
         new_rules.extend(rule_rows)
         print(json.dumps({
+            "time": started_at,
             "i": index, "of": len(batch), "statcode": row["statcode"],
             "resource_id": row["resource_id"], "status": row["status"],
             "original_format": row["original_format"], "converted": row["converted"],
