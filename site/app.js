@@ -193,24 +193,30 @@ async function renderSurveys() {
   `);
   app.innerHTML = `
     <h1>統計調査一覧</h1>
-    <p class="lead">評価対象ファイルを持つ統計調査の一覧です。</p>
+    <p class="lead">評価対象ファイルを持つ統計調査の一覧です。最大100件まで表示します。</p>
     <div class="filters"><label>キーワード<input id="survey-q" type="search" placeholder="調査名・府省名・コード"></label></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>統計調査</th><th>府省</th><th>評価済み / 対象</th><th>カバー率</th><th>L1平均</th><th>L2平均</th><th>L3平均</th><th>強制0点率</th></tr></thead>
-      <tbody id="survey-rows"></tbody>
-    </table></div>`;
-  const tbody = document.querySelector("#survey-rows");
+    <p id="survey-count" class="muted"></p>
+    <div id="survey-cards" class="ministry-grid"></div>`;
+  const cards = document.querySelector("#survey-cards");
   const draw = (keyword = "") => {
     const q = keyword.trim().toLowerCase();
     const filtered = rows.filter((r) => !q || [r.statcode, r.statname, r.kikanname]
       .some((v) => String(v || "").toLowerCase().includes(q)));
-    tbody.innerHTML = filtered.map((r) => `<tr>
-      <td><a href="#/surveys/${encodeURIComponent(r.statcode)}">${esc(r.statname)}</a><br><span class="muted">${esc(r.statcode)}</span></td>
-      <td>${esc(r.kikanname || "—")}</td>
-      <td>${num(r.attempted_count)} / ${num(r.target_count)}</td>
-      <td>${pct(r.coverage)}</td><td>${esc(r.l1_mean ?? "—")}</td><td>${esc(r.l2_mean ?? "—")}</td>
-      <td>${esc(r.l3_mean ?? "—")}</td><td>${r.attempted_count ? pct(r.forced_zero_rate) : "—"}</td>
-    </tr>`).join("") || '<tr><td colspan="8">該当する統計調査がありません。</td></tr>';
+    document.querySelector("#survey-count").textContent =
+      `${num(filtered.length)}件中 ${num(Math.min(filtered.length, 100))}件を表示`;
+    cards.innerHTML = filtered.slice(0, 100).map((r) => `
+      <section class="ministry-card">
+        <div class="ministry-head"><h2><a href="#/surveys/${encodeURIComponent(r.statcode)}">${esc(r.statname)}</a></h2><span class="badge">${esc(r.statcode)}</span></div>
+        <div class="ministry-count">${num(r.attempted_count)}<span> / ${num(r.target_count)}件</span></div>
+        <div class="ministry-metrics">
+        ${waffleMetric("カバー率", (r.coverage || 0) * 100, pct(r.coverage, 2))}
+        ${waffleMetric("L1 表の形", r.l1_mean, esc(r.l1_mean ?? "—"))}
+        ${waffleMetric("L2 データの整い", r.l2_mean, esc(r.l2_mean ?? "—"))}
+        ${waffleMetric("L3 意味", r.l3_mean, esc(r.l3_mean ?? "—"))}
+        ${waffleMetric("強制0点率", (r.forced_zero_rate || 0) * 100, r.attempted_count ? pct(r.forced_zero_rate) : "—", true)}
+        </div>
+        <p class="muted">${esc(r.kikanname || "—")}<br>成功 ${num(r.succeeded_count)}件 / 失敗 ${num(r.failed_count)}件</p>
+      </section>`).join("") || '<p>該当する統計調査がありません。</p>';
   };
   draw();
   document.querySelector("#survey-q").addEventListener("input", (e) => draw(e.target.value));
