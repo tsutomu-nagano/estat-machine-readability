@@ -368,6 +368,7 @@ async function renderFileDetail(id) {
       <td>${num(rule.passed_area_count)} / ${num(rule.applicable_area_count)}</td>
       <td>${num(rule.violation_count)}</td>
       <td>${(rule.message_examples || []).map(esc).join("<br>")}</td>
+      <td>${(rule.violation_examples || []).length ? `<details><summary>詳細を見る</summary><ul>${rule.violation_examples.map((v) => `<li>${esc(v)}</li>`).join("")}</ul><p class="muted">違反セル例は最大3件まで表示します。</p></details>` : "—"}</td>
     </tr>`;
   }).join("");
   app.innerHTML = `
@@ -393,7 +394,7 @@ async function renderFileDetail(id) {
     </dl></section>
     ${rules.length ? `<h2>全ルールの判定結果</h2>
       <div class="table-wrap"><table>
-        <thead><tr><th>ルール</th><th>内容</th><th>重大度</th><th>判定</th><th>合格 / 対象エリア</th><th>違反件数</th><th>メッセージ例</th></tr></thead>
+        <thead><tr><th>ルール</th><th>内容</th><th>重大度</th><th>判定</th><th>合格 / 対象エリア</th><th>違反件数</th><th>メッセージ例</th><th>違反結果詳細</th></tr></thead>
         <tbody>${ruleRows}</tbody>
       </table></div>` : ""}`;
 }
