@@ -246,6 +246,9 @@ function fileFiltersFromQuery(params) {
     format: params.get("format") || "",
     forced: params.get("forced") || "",
     rule: params.get("rule") || "",
+    l1min: params.get("l1min") || "",
+    l2min: params.get("l2min") || "",
+    l3min: params.get("l3min") || "",
   };
 }
 
@@ -274,6 +277,9 @@ async function renderFiles(params, token) {
         <option value="yes" ${f.forced === "yes" ? "selected" : ""}>あり</option>
         <option value="no" ${f.forced === "no" ? "selected" : ""}>なし</option></select></label>
       <label>失敗ルール<select name="rule"><option value="">すべて</option>${ruleOptions}</select></label>
+      <label>L1スコア以上<input name="l1min" type="number" min="0" max="100" step="1" value="${esc(f.l1min)}" placeholder="例: 80"></label>
+      <label>L2スコア以上<input name="l2min" type="number" min="0" max="100" step="1" value="${esc(f.l2min)}" placeholder="例: 80"></label>
+      <label>L3スコア以上<input name="l3min" type="number" min="0" max="100" step="1" value="${esc(f.l3min)}" placeholder="例: 80"></label>
       <label><span>&nbsp;</span><button type="submit">絞り込む</button></label>
     </form>
     <p id="file-count" class="muted">読み込み中…</p>
@@ -299,6 +305,12 @@ async function renderFiles(params, token) {
   if (f.forced === "yes") where.push("(l1_forced_zero OR l2_forced_zero OR l3_forced_zero)");
   if (f.forced === "no") where.push("status = 'succeeded' AND NOT (l1_forced_zero OR l2_forced_zero OR l3_forced_zero)");
   if (f.rule) where.push(`list_contains(failed_rules, ${sqlString(f.rule)})`);
+  for (const level of ["l1", "l2", "l3"]) {
+    const min = Number(f[`${level}min`]);
+    if (f[`${level}min`] !== "" && Number.isFinite(min)) {
+      where.push(`${level}_score >= ${Math.min(100, Math.max(0, min))}`);
+    }
+  }
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const [countRows, rows] = await Promise.all([
     query(`SELECT count(*) AS count FROM ${parquet("data/files.parquet")} ${whereSql}`),
