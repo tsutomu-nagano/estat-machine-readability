@@ -191,17 +191,59 @@ async function renderSurveys() {
     SELECT * FROM ${parquet("data/surveys.parquet")}
     ORDER BY attempted_count DESC, statcode
   `);
+  const ministries = [...new Set(rows.map((r) => r.kikanname).filter(Boolean))].sort();
   app.innerHTML = `
     <h1>統計調査一覧</h1>
     <p class="lead">評価対象ファイルを持つ統計調査の一覧です。最大100件まで表示します。</p>
-    <div class="filters"><label>キーワード<input id="survey-q" type="search" placeholder="調査名・府省名・コード"></label></div>
+    <div class="filters">
+      <label>キーワード<input id="survey-q" type="search" placeholder="調査名・府省名・コード"></label>
+      <label>府省<select id="survey-ministry"><option value="">すべて</option>${ministries.map((m) => `<option>${esc(m)}</option>`).join("")}</select></label>
+      <label>カバー率（%以上）<input id="survey-coverage-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
+      <label>L1平均以上<input id="survey-l1-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
+      <label>L2平均以上<input id="survey-l2-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
+      <label>L3平均以上<input id="survey-l3-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
+      <label>強制0点率（%以下）<input id="survey-forced-max" type="number" min="0" max="100" step="1" placeholder="例: 90"></label>
+      <label>並び順<select id="survey-sort">
+        <option value="attempted">評価済み件数順</option>
+        <option value="coverage">カバー率順</option>
+        <option value="l1">L1平均順</option>
+        <option value="l2">L2平均順</option>
+        <option value="l3">L3平均順</option>
+        <option value="forced">強制0点率が低い順</option>
+        <option value="name">調査名順</option>
+      </select></label>
+      <label><input id="survey-attempted-only" type="checkbox"> 評価開始済みのみ</label>
+    </div>
     <p id="survey-count" class="muted"></p>
     <div id="survey-cards" class="ministry-grid"></div>`;
   const cards = document.querySelector("#survey-cards");
-  const draw = (keyword = "") => {
-    const q = keyword.trim().toLowerCase();
-    const filtered = rows.filter((r) => !q || [r.statcode, r.statname, r.kikanname]
-      .some((v) => String(v || "").toLowerCase().includes(q)));
+  const value = (id) => document.querySelector(id).value;
+  const minFilter = (id, actual) => {
+    const raw = value(id);
+    return raw === "" || (actual != null && Number(actual) >= Math.max(0, Math.min(100, Number(raw))));
+  };
+  const draw = () => {
+    const q = value("#survey-q").trim().toLowerCase();
+    const ministry = value("#survey-ministry");
+    const forcedRaw = value("#survey-forced-max");
+    let filtered = rows.filter((r) =>
+      (!q || [r.statcode, r.statname, r.kikanname].some((v) => String(v || "").toLowerCase().includes(q))) &&
+      (!ministry || r.kikanname === ministry) &&
+      (!document.querySelector("#survey-attempted-only").checked || r.attempted_count > 0) &&
+      minFilter("#survey-coverage-min", (r.coverage || 0) * 100) &&
+      minFilter("#survey-l1-min", r.l1_mean) &&
+      minFilter("#survey-l2-min", r.l2_mean) &&
+      minFilter("#survey-l3-min", r.l3_mean) &&
+      (forcedRaw === "" || (r.attempted_count > 0 && (r.forced_zero_rate || 0) * 100 <= Math.max(0, Math.min(100, Number(forcedRaw))))));
+    const sort = value("#survey-sort");
+    const desc = (key) => (a, b) => (Number(b[key] ?? -1) - Number(a[key] ?? -1)) || String(a.statcode).localeCompare(String(b.statcode));
+    if (sort === "coverage") filtered.sort(desc("coverage"));
+    else if (sort === "l1") filtered.sort(desc("l1_mean"));
+    else if (sort === "l2") filtered.sort(desc("l2_mean"));
+    else if (sort === "l3") filtered.sort(desc("l3_mean"));
+    else if (sort === "forced") filtered.sort((a, b) => (Number(a.forced_zero_rate ?? 2) - Number(b.forced_zero_rate ?? 2)) || String(a.statcode).localeCompare(String(b.statcode)));
+    else if (sort === "name") filtered.sort((a, b) => String(a.statname).localeCompare(String(b.statname), "ja"));
+    else filtered.sort(desc("attempted_count"));
     document.querySelector("#survey-count").textContent =
       `${num(filtered.length)}件中 ${num(Math.min(filtered.length, 100))}件を表示`;
     cards.innerHTML = filtered.slice(0, 100).map((r) => `
@@ -219,7 +261,10 @@ async function renderSurveys() {
       </section>`).join("") || '<p>該当する統計調査がありません。</p>';
   };
   draw();
-  document.querySelector("#survey-q").addEventListener("input", (e) => draw(e.target.value));
+  document.querySelectorAll(".filters input, .filters select").forEach((el) => {
+    el.addEventListener("input", draw);
+    el.addEventListener("change", draw);
+  });
 }
 
 async function renderSurvey(statcode) {
