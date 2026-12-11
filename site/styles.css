@@ -329,3 +329,5 @@ code {
 .drawer{position:fixed;top:0;right:0;width:min(560px,92vw);height:100dvh;overflow:auto;background:#fff;z-index:41;padding:24px;box-shadow:-12px 0 32px rgba(15,23,42,.25)}
 .drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .drawer-head h2{margin-top:0}
+
+.survey-head{flex-direction:column;gap:4px}.survey-code{color:var(--muted);font-size:.85rem}

@@ -206,7 +206,7 @@ async function renderSurveys() {
       `${num(filtered.length)}件中 ${num(Math.min(filtered.length, 100))}件を表示`;
     cards.innerHTML = filtered.slice(0, 100).map((r) => `
       <section class="ministry-card">
-        <div class="ministry-head"><h2><a href="#/surveys/${encodeURIComponent(r.statcode)}">${esc(r.statname)}</a></h2><span class="badge">${esc(r.statcode)}</span></div>
+        <div class="ministry-head survey-head"><h2><a href="#/surveys/${encodeURIComponent(r.statcode)}">${esc(r.statname)}</a></h2><span class="survey-code">${esc(r.statcode)}</span></div>
         <div class="ministry-count">${num(r.attempted_count)}<span> / ${num(r.target_count)}件</span></div>
         <div class="ministry-metrics">
         ${waffleMetric("カバー率", (r.coverage || 0) * 100, pct(r.coverage, 2))}
