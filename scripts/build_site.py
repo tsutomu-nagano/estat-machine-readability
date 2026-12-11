@@ -149,7 +149,7 @@ def main() -> None:
         check=True,
         cwd=ROOT,
     )
-    extension_dest = DIST / "duckdb-extensions" / "v1.1.1" / "wasm_mvp"
+    extension_dest = DIST / f"duckdb-extensions-{build_version}" / "v1.1.1" / "wasm_mvp"
     extension_dest.mkdir(parents=True)
     extension_url = (
         "https://extensions.duckdb.org/v1.1.1/wasm_mvp/"

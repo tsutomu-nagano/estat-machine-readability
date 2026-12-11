@@ -58,14 +58,14 @@ function statusBadge(row) {
 async function getDb() {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const duckdb = await import("./vendor/duckdb/duckdb-browser.bundle.mjs");
+      const duckdb = await import(`./vendor/duckdb/duckdb-browser.bundle.mjs?v=${BUILD_VERSION}`);
       const worker = new Worker(
-        new URL("./vendor/duckdb/duckdb-browser-mvp.worker.js", import.meta.url),
+        new URL(`./vendor/duckdb/duckdb-browser-mvp.worker.js?v=${BUILD_VERSION}`, import.meta.url),
         { type: "module" },
       );
       const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
       await db.instantiate(
-        new URL("./vendor/duckdb/duckdb-mvp.wasm", import.meta.url).href,
+        new URL(`./vendor/duckdb/duckdb-mvp.wasm?v=${BUILD_VERSION}`, import.meta.url).href,
       );
       for (const name of ["surveys.parquet", "files.parquet", "rule_results.parquet", "file_index.parquet"]) {
         await db.registerFileURL(
@@ -86,7 +86,7 @@ async function query(sql) {
   const conn = await db.connect();
   try {
     await conn.query(
-      `SET custom_extension_repository = ${sqlString(dataUrl("duckdb-extensions"))}`,
+      `SET custom_extension_repository = ${sqlString(dataUrl(`duckdb-extensions-${BUILD_VERSION}`))}`,
     );
     const table = await conn.query(sql);
     return table.toArray().map((row) => {
