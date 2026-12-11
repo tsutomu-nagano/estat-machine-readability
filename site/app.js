@@ -354,7 +354,7 @@ async function renderFileDetail(id) {
     WHERE resource_id = ${sqlString(r.resource_id)}
     ORDER BY level, rule_id
   `) : [];
-  const ruleRows = rules.map((rule) => {
+  const ruleRows = rules.map((rule, ruleIndex) => {
     const failed = Number(rule.failed_area_count || 0) > 0;
     const skipped = Number(rule.applicable_area_count || 0) === 0;
     const convertedNote = r.converted && rule.rule_id === "L1-01"
@@ -368,7 +368,7 @@ async function renderFileDetail(id) {
       <td>${num(rule.passed_area_count)} / ${num(rule.applicable_area_count)}</td>
       <td>${num(rule.violation_count)}</td>
       <td>${(rule.message_examples || []).map(esc).join("<br>")}</td>
-      <td>${(rule.violation_examples || []).length ? `<details><summary>詳細を見る</summary><ul>${rule.violation_examples.map((v) => `<li>${esc(v)}</li>`).join("")}</ul><p class="muted">違反セル例は最大3件まで表示します。</p></details>` : "—"}</td>
+      <td>${(rule.violation_examples || []).length ? `<button type="button" class="detail-button" data-rule-index="${ruleIndex}">詳細を見る</button>` : "—"}</td>
     </tr>`;
   }).join("");
   app.innerHTML = `
@@ -396,7 +396,39 @@ async function renderFileDetail(id) {
       <div class="table-wrap"><table>
         <thead><tr><th>ルール</th><th>内容</th><th>重大度</th><th>判定</th><th>合格 / 対象エリア</th><th>違反件数</th><th>メッセージ例</th><th>違反結果詳細</th></tr></thead>
         <tbody>${ruleRows}</tbody>
-      </table></div>` : ""}`;
+      </table></div>
+      <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+      <aside id="violation-drawer" class="drawer" hidden aria-label="違反結果詳細">
+        <div class="drawer-head"><h2 id="drawer-title">違反結果詳細</h2>
+        <button type="button" id="drawer-close" class="detail-button">閉じる</button></div>
+        <div id="drawer-body"></div>
+      </aside>` : ""}`;
+  const drawer = document.querySelector("#violation-drawer");
+  const backdrop = document.querySelector("#drawer-backdrop");
+  const closeDrawer = () => { if (drawer) drawer.hidden = true; if (backdrop) backdrop.hidden = true; };
+  document.querySelector("#drawer-close")?.addEventListener("click", closeDrawer);
+  backdrop?.addEventListener("click", closeDrawer);
+  document.querySelectorAll("[data-rule-index]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const rule = rules[Number(button.dataset.ruleIndex)];
+      document.querySelector("#drawer-title").textContent =
+        `${rule.rule_id} ${RULE_NAMES[rule.rule_id] || ""} の違反結果詳細`;
+      const rows = (rule.violation_examples || []).map((example) => {
+        const match = String(example).match(/^([^!]*)!(.*?): (.*)$/s);
+        return match
+          ? `<tr><td>${esc(match[1])}</td><td><code>${esc(match[2])}</code></td><td>${esc(match[3])}</td></tr>`
+          : `<tr><td colspan="3">${esc(example)}</td></tr>`;
+      }).join("");
+      document.querySelector("#drawer-body").innerHTML = `
+        <p class="muted">違反件数 ${num(rule.violation_count)}件のうち、最大3件まで表示します。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>シート</th><th>セル範囲</th><th>内容</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`;
+      drawer.hidden = false;
+      backdrop.hidden = false;
+    });
+  });
 }
 
 function renderRules() {
