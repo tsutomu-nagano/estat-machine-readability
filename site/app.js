@@ -199,6 +199,7 @@ async function renderSurveys() {
       <label>キーワード<input id="survey-q" type="search" placeholder="調査名・府省名・コード"></label>
       <label>府省<select id="survey-ministry"><option value="">すべて</option>${ministries.map((m) => `<option>${esc(m)}</option>`).join("")}</select></label>
       <label>カバー率（%以上）<input id="survey-coverage-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
+      <label>カバー率（%以下）<input id="survey-coverage-max" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
       <label>L1平均以上<input id="survey-l1-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
       <label>L2平均以上<input id="survey-l2-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
       <label>L3平均以上<input id="survey-l3-min" type="number" min="0" max="100" step="1" placeholder="例: 50"></label>
@@ -222,6 +223,10 @@ async function renderSurveys() {
     const raw = value(id);
     return raw === "" || (actual != null && Number(actual) >= Math.max(0, Math.min(100, Number(raw))));
   };
+  const maxFilter = (id, actual) => {
+    const raw = value(id);
+    return raw === "" || (actual != null && Number(actual) <= Math.max(0, Math.min(100, Number(raw))));
+  };
   const draw = () => {
     const q = value("#survey-q").trim().toLowerCase();
     const ministry = value("#survey-ministry");
@@ -231,6 +236,7 @@ async function renderSurveys() {
       (!ministry || r.kikanname === ministry) &&
       (!document.querySelector("#survey-attempted-only").checked || r.attempted_count > 0) &&
       minFilter("#survey-coverage-min", (r.coverage || 0) * 100) &&
+      maxFilter("#survey-coverage-max", (r.coverage || 0) * 100) &&
       minFilter("#survey-l1-min", r.l1_mean) &&
       minFilter("#survey-l2-min", r.l2_mean) &&
       minFilter("#survey-l3-min", r.l3_mean) &&
