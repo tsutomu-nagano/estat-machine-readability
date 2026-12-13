@@ -382,35 +382,51 @@ def base_row(resource: dict, attempts: int = 1) -> dict:
     }
 
 
-def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, list[dict]]:
+def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, list[dict], dict]:
     row = base_row(resource, attempts)
     rule_rows: list[dict] = []
+    timings: dict[str, float | None] = {"download_sec": None, "convert_sec": None, "analyze_sec": None}
+    process_started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="estat-mr-") as tmp:
         workdir = Path(tmp)
         downloaded = workdir / "download.bin"
         try:
-            size, digest = download(row["download_url"], downloaded, args.download_timeout, args.max_bytes)
+            phase_started = time.monotonic()
+            try:
+                size, digest = download(row["download_url"], downloaded, args.download_timeout, args.max_bytes)
+            finally:
+                timings["download_sec"] = round(time.monotonic() - phase_started, 3)
             row["source_size"] = size
             row["source_sha256"] = digest
             original_format = detect_format(downloaded)
             if original_format is None:
                 row["status"] = "bad_content"
                 row["error"] = "downloaded content is not XLS/XLSX/XLSM"
-                return row, rule_rows
+                timings["total_sec"] = round(time.monotonic() - process_started, 3)
+                return row, rule_rows, timings
             row["original_format"] = original_format
             target = workdir / f"input.{original_format}"
             downloaded.replace(target)
             if original_format == "xls":
-                target = convert_xls(target, workdir, args.convert_timeout)
+                phase_started = time.monotonic()
+                try:
+                    target = convert_xls(target, workdir, args.convert_timeout)
+                finally:
+                    timings["convert_sec"] = round(time.monotonic() - phase_started, 3)
                 row["converted"] = True
                 row["converter"] = "LibreOffice headless (XLS to XLSX)"
-            analysis = run_analyze_subprocess(target, args.analyze_timeout)
+            phase_started = time.monotonic()
+            try:
+                analysis = run_analyze_subprocess(target, args.analyze_timeout)
+            finally:
+                timings["analyze_sec"] = round(time.monotonic() - phase_started, 3)
         except StopBatch:
             raise
         except subprocess.TimeoutExpired as exc:
             row["status"] = "timeout"
             row["error"] = f"{exc.cmd[0]} timed out after {exc.timeout}s"[:500]
-            return row, rule_rows
+            timings["total_sec"] = round(time.monotonic() - process_started, 3)
+            return row, rule_rows, timings
         except Exception as exc:  # per-file failures are recorded, not fatal
             message = str(exc)
             if message.startswith("too_large"):
@@ -423,7 +439,8 @@ def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, lis
             else:
                 row["status"] = "failed"
             row["error"] = f"{type(exc).__name__}: {exc}"[:500]
-            return row, rule_rows
+            timings["total_sec"] = round(time.monotonic() - process_started, 3)
+            return row, rule_rows, timings
 
     row["status"] = "succeeded"
     row["harunobu_version"] = analysis["harunobu_version"]
@@ -448,7 +465,8 @@ def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, lis
             "stat_inf_id": row["stat_inf_id"],
             **rule,
         })
-    return row, rule_rows
+    timings["total_sec"] = round(time.monotonic() - process_started, 3)
+    return row, rule_rows, timings
 
 
 def latest_rows(rows: list[dict]) -> list[dict]:
@@ -613,7 +631,7 @@ def main() -> int:
         started_at = now_iso()
         try:
             previous = existing_by_id.get(clean(resource.get("@id")))
-            row, rule_rows = process_resource(resource, args, (previous.get("attempts") or 0) + 1 if previous else 1)
+            row, rule_rows, timings = process_resource(resource, args, (previous.get("attempts") or 0) + 1 if previous else 1)
         except StopBatch as exc:
             stopped_reason = str(exc)
             print(f"STOP: {stopped_reason}", flush=True)
@@ -626,6 +644,10 @@ def main() -> int:
             "resource_id": row["resource_id"], "status": row["status"],
             "original_format": row["original_format"], "converted": row["converted"],
             "scores": [row["l1_score"], row["l2_score"], row["l3_score"]],
+            "download_sec": timings["download_sec"],
+            "convert_sec": timings["convert_sec"],
+            "analyze_sec": timings["analyze_sec"],
+            "total_sec": timings["total_sec"],
             "error": row["error"],
         }, ensure_ascii=False), flush=True)
 
