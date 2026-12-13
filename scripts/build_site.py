@@ -176,12 +176,15 @@ def main() -> None:
     surveys = read_b64_parquet(DATA / "surveys.parquet.b64")
     write_parquet(surveys, out_data / "surveys.parquet")
 
-    files = latest_rows(file_parts, ("resource_id",))
+    # 掲載終了分（カタログから消えた評価済みファイル）は集計・一覧から除く
+    archived_ids_path = DATA / "archived_ids.json"
+    archived_ids = set(json.loads(archived_ids_path.read_text(encoding="utf-8"))) if archived_ids_path.exists() else set()
+    files = [r for r in latest_rows(file_parts, ("resource_id",)) if r.get("resource_id") not in archived_ids]
     files.sort(key=lambda r: (r.get("statcode") or "", r.get("survey_date") or "", r.get("resource_id") or ""))
     file_schema = read_b64_parquet(file_parts[0]).schema if file_parts else pa.schema([])
     write_parquet(pa.Table.from_pylist(files, schema=file_schema), out_data / "files.parquet")
 
-    rules = latest_rows(rule_parts, ("resource_id", "rule_id"))
+    rules = [r for r in latest_rows(rule_parts, ("resource_id", "rule_id")) if r.get("resource_id") not in archived_ids]
     rules.sort(key=lambda r: (r.get("stat_inf_id") or "", r.get("rule_id") or ""))
     rule_schema = read_b64_parquet(rule_parts[0]).schema if rule_parts else pa.schema([])
     write_parquet(pa.Table.from_pylist(rules, schema=rule_schema), out_data / "rule_results.parquet")
@@ -208,10 +211,11 @@ def main() -> None:
         "updated_at": source_manifest.get("updated_at"),
         "catalog_snapshot": source_manifest.get("catalog_snapshot"),
         "target_total": source_manifest.get("target_total"),
-        "attempted_total": len(files),
+        "attempted_total": source_manifest.get("attempted_total", len(files)),
+        "archived_attempted_total": source_manifest.get("archived_attempted_total", 0),
         "succeeded_total": len(succeeded),
         "failed_total": len(files) - len(succeeded),
-        "coverage": (len(files) / source_manifest["target_total"])
+        "coverage": (source_manifest.get("attempted_total", len(files)) / source_manifest["target_total"])
         if source_manifest.get("target_total")
         else None,
         "survey_total": surveys.num_rows,
