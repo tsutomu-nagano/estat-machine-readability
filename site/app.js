@@ -13,6 +13,26 @@ const RULE_NAMES = {
   "L3-07": "年度間の形式統一", "L3-08": "定義・更新履歴", "L3-09": "縦持ち形式",
 };
 
+const RULE_SEVERITY = {
+  "L1-01": ["FATAL"], "L1-02": ["FATAL"], "L1-03": ["CRITICAL"],
+  "L1-04": ["MAJOR"], "L1-05": ["CRITICAL"], "L1-06": ["CRITICAL"],
+  "L1-07": ["CRITICAL"], "L1-08": ["CRITICAL"], "L1-09": ["MINOR"],
+  "L1-10": ["CRITICAL"], "L1-11": ["CRITICAL"],
+  "L1-12": ["FATAL", "データ領域の結合のみ。ヘッダー領域のみの結合は合格扱い"],
+  "L1-13": ["CRITICAL"], "L1-14": ["FATAL"], "L1-15": ["FATAL"],
+  "L2-01": ["FATAL"], "L2-02": ["FATAL"], "L2-03": ["FATAL"],
+  "L2-04": ["CRITICAL"], "L2-05": ["MAJOR"], "L2-06": ["MAJOR"],
+  "L3-01": ["FATAL / MAJOR", "表の開始位置・空行はFATAL、多段ヘッダーのみはMAJOR"],
+  "L3-02": ["CRITICAL"], "L3-03": ["MAJOR"], "L3-04": ["MAJOR"],
+  "L3-05": ["MAJOR"], "L3-06": ["CRITICAL"], "L3-07": ["CRITICAL"],
+  "L3-08": ["MAJOR"], "L3-09": ["MAJOR"],
+};
+const SEVERITY_DEDUCTIONS = {
+  1: { CRITICAL: 10, MAJOR: 5, MINOR: 2 },
+  2: { CRITICAL: 40, MAJOR: 30, MINOR: 10 },
+  3: { CRITICAL: 15, MAJOR: 10, MINOR: 5 },
+};
+
 let dbPromise;
 let overviewPromise;
 let routeToken = 0;
@@ -492,9 +512,18 @@ function renderRules() {
   const groups = [1, 2, 3].map((level) => {
     const rows = Object.entries(RULE_NAMES)
       .filter(([id]) => id.startsWith(`L${level}-`))
-      .map(([id, name]) => `<tr><td><code>${id}</code></td><td>${esc(name)}</td></tr>`).join("");
+      .map(([id, name]) => {
+        const [severity, note] = RULE_SEVERITY[id] || ["—"];
+        const badgeClass = severity.includes("FATAL") ? "badge danger"
+          : severity === "CRITICAL" ? "badge warning" : "badge";
+        const deduction = SEVERITY_DEDUCTIONS[level][severity];
+        const effect = severity === "FATAL" ? "強制0点"
+          : deduction != null ? `−${deduction}点` : "";
+        return `<tr><td><code>${id}</code></td><td>${esc(name)}${note ? `<br><span class="muted">${esc(note)}</span>` : ""}</td>
+          <td><span class="${badgeClass}">${esc(severity)}</span>${effect ? ` <span class="muted">${effect}</span>` : ""}</td></tr>`;
+      }).join("");
     return `<section class="panel"><h2>Level ${level}</h2>
-      <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>重大度</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }).join("");
   app.innerHTML = `
     <h1>スコアのルール</h1>
