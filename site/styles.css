@@ -331,3 +331,6 @@ code {
 .drawer-head h2{margin-top:0}
 
 .survey-head{flex-direction:column;gap:4px}.survey-code{color:var(--muted);font-size:.85rem}
+
+.rules-table { min-width: 0; }
+.rules-table td:last-child { white-space: nowrap; }

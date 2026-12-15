@@ -523,7 +523,7 @@ function renderRules() {
           <td><span class="${badgeClass}">${esc(severity)}</span>${effect ? ` <span class="muted">${effect}</span>` : ""}</td></tr>`;
       }).join("");
     return `<section class="panel"><h2>Level ${level}</h2>
-      <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>重大度</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      <div class="table-wrap"><table class="rules-table"><thead><tr><th>ルール</th><th>内容</th><th>重大度</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }).join("");
   app.innerHTML = `
     <h1>スコアのルール</h1>
