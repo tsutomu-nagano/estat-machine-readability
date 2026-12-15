@@ -334,3 +334,5 @@ code {
 
 .rules-table { min-width: 900px; }
 .rules-table th, .rules-table td { white-space: nowrap; }
+
+.exclude-rep { color: #fff; white-space: nowrap; font-size: 0.9rem; }

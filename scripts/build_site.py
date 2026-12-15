@@ -99,6 +99,74 @@ def ministry_summary(surveys: list[dict], files: list[dict]) -> list[dict]:
     return sorted(output, key=lambda r: (-r["attempted_count"], r["kikancode"] or ""))
 
 
+def survey_aggregate(surveys: list[dict], files: list[dict], exclude_rep: bool) -> list[dict]:
+    by_statcode: dict[str, list[dict]] = collections.defaultdict(list)
+    for row in files:
+        if exclude_rep and row.get("catalog_format") == "XLS_REP":
+            continue
+        by_statcode[row["statcode"]].append(row)
+    output = []
+    for survey in surveys:
+        target = survey.get("target_count_excluding_rep") if exclude_rep else survey.get("target_count")
+        if exclude_rep and not target:
+            continue
+        rows = by_statcode.get(survey["statcode"], [])
+        succeeded = [r for r in rows if r["status"] == "succeeded"]
+        item = dict(survey)
+        item["target_count"] = target
+        item["attempted_count"] = len(rows)
+        item["succeeded_count"] = len(succeeded)
+        item["failed_count"] = len(rows) - len(succeeded)
+        item["coverage"] = round(len(rows) / target, 6) if target else None
+        for level in ("l1", "l2", "l3"):
+            values = [r[f"{level}_score"] for r in succeeded if r.get(f"{level}_score") is not None]
+            item[f"{level}_mean"] = round(statistics.fmean(values), 3) if values else None
+            item[f"{level}_median"] = float(statistics.median(values)) if values else None
+        forced = sum(1 for r in succeeded if r.get("l1_forced_zero") or r.get("l2_forced_zero") or r.get("l3_forced_zero"))
+        item["forced_zero_rate"] = round(forced / len(succeeded), 6) if succeeded else None
+        item["converted_count"] = sum(1 for r in rows if r.get("converted"))
+        item["original_xls_count"] = sum(1 for r in rows if r.get("original_format") == "xls")
+        item["original_xlsx_count"] = sum(1 for r in rows if r.get("original_format") in ("xlsx", "xlsm"))
+        output.append(item)
+    return output
+
+
+def overview_payload(source_manifest, surveys_rows, files, exclude_rep):
+    scoped = [r for r in files if not (exclude_rep and r.get("catalog_format") == "XLS_REP")]
+    succeeded = [r for r in scoped if r.get("status") == "succeeded"]
+    failed_rules: collections.Counter[str] = collections.Counter()
+    for row in succeeded:
+        failed_rules.update(row.get("failed_rules") or [])
+    target_total = (
+        source_manifest.get("target_total_excluding_rep")
+        or sum(s.get("target_count") or 0 for s in surveys_rows)
+    ) if exclude_rep else source_manifest.get("target_total")
+    return {
+        "updated_at": source_manifest.get("updated_at"),
+        "catalog_snapshot": source_manifest.get("catalog_snapshot"),
+        "exclude_rep": exclude_rep,
+        "target_total": target_total,
+        "attempted_total": len(scoped),
+        "succeeded_total": len(succeeded),
+        "failed_total": len(scoped) - len(succeeded),
+        "coverage": (len(scoped) / target_total) if target_total else None,
+        "survey_total": len(surveys_rows),
+        "survey_attempted": sum(1 for r in surveys_rows if r.get("attempted_count")),
+        "original_format_counts": dict(collections.Counter(r.get("original_format") or "unknown" for r in scoped)),
+        "converted_total": sum(1 for r in scoped if r.get("converted")),
+        "scores": {level: score_summary(succeeded, f"{level}_score") for level in ("l1", "l2", "l3")},
+        "forced_zero": {
+            level: sum(1 for r in succeeded if r.get(f"{level}_forced_zero"))
+            for level in ("l1", "l2", "l3")
+        },
+        "ministries": ministry_summary(surveys_rows, scoped),
+        "failed_rule_ranking": [
+            {"rule_id": rule_id, "count": count}
+            for rule_id, count in failed_rules.most_common()
+        ],
+    }
+
+
 def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -176,15 +244,12 @@ def main() -> None:
     surveys = read_b64_parquet(DATA / "surveys.parquet.b64")
     write_parquet(surveys, out_data / "surveys.parquet")
 
-    # 掲載終了分（カタログから消えた評価済みファイル）は集計・一覧から除く
-    archived_ids_path = DATA / "archived_ids.json"
-    archived_ids = set(json.loads(archived_ids_path.read_text(encoding="utf-8"))) if archived_ids_path.exists() else set()
-    files = [r for r in latest_rows(file_parts, ("resource_id",)) if r.get("resource_id") not in archived_ids]
+    files = latest_rows(file_parts, ("resource_id",))
     files.sort(key=lambda r: (r.get("statcode") or "", r.get("survey_date") or "", r.get("resource_id") or ""))
     file_schema = read_b64_parquet(file_parts[0]).schema if file_parts else pa.schema([])
     write_parquet(pa.Table.from_pylist(files, schema=file_schema), out_data / "files.parquet")
 
-    rules = [r for r in latest_rows(rule_parts, ("resource_id", "rule_id")) if r.get("resource_id") not in archived_ids]
+    rules = latest_rows(rule_parts, ("resource_id", "rule_id"))
     rules.sort(key=lambda r: (r.get("stat_inf_id") or "", r.get("rule_id") or ""))
     rule_schema = read_b64_parquet(rule_parts[0]).schema if rule_parts else pa.schema([])
     write_parquet(pa.Table.from_pylist(rules, schema=rule_schema), out_data / "rule_results.parquet")
@@ -199,40 +264,24 @@ def main() -> None:
     ]
     write_parquet(pa.Table.from_pylist(index_rows), out_data / "file_index.parquet")
 
-    succeeded = [r for r in files if r.get("status") == "succeeded"]
-    failed_rules: collections.Counter[str] = collections.Counter()
-    for row in succeeded:
-        failed_rules.update(row.get("failed_rules") or [])
-    forced_zero = {
-        level: sum(1 for r in succeeded if r.get(f"{level}_forced_zero"))
-        for level in ("l1", "l2", "l3")
-    }
-    overview = {
-        "updated_at": source_manifest.get("updated_at"),
-        "catalog_snapshot": source_manifest.get("catalog_snapshot"),
-        "target_total": source_manifest.get("target_total"),
-        "attempted_total": source_manifest.get("attempted_total", len(files)),
-        "archived_attempted_total": source_manifest.get("archived_attempted_total", 0),
-        "succeeded_total": len(succeeded),
-        "failed_total": len(files) - len(succeeded),
-        "coverage": (source_manifest.get("attempted_total", len(files)) / source_manifest["target_total"])
-        if source_manifest.get("target_total")
-        else None,
-        "survey_total": surveys.num_rows,
-        "survey_attempted": sum(1 for r in surveys.to_pylist() if r.get("attempted_count")),
-        "original_format_counts": dict(collections.Counter(r.get("original_format") or "unknown" for r in files)),
-        "converted_total": sum(1 for r in files if r.get("converted")),
-        "scores": {level: score_summary(succeeded, f"{level}_score") for level in ("l1", "l2", "l3")},
-        "forced_zero": forced_zero,
-        "ministries": ministry_summary(surveys.to_pylist(), files),
-        "failed_rule_ranking": [
-            {"rule_id": rule_id, "count": count}
-            for rule_id, count in failed_rules.most_common()
-        ],
-    }
-    (out_data / "overview.json").write_text(
-        json.dumps(overview, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    surveys_rows = surveys.to_pylist()
+    surveys_excluding_rep = survey_aggregate(surveys_rows, files, exclude_rep=True)
+    if surveys_excluding_rep:
+        write_parquet(
+            pa.Table.from_pylist(surveys_excluding_rep, schema=surveys.schema),
+            out_data / "surveys_excluding_rep.parquet",
+        )
+    for exclude_rep, filename, rows in (
+        (False, "overview.json", surveys_rows),
+        (True, "overview_excluding_rep.json", surveys_excluding_rep),
+    ):
+        (out_data / filename).write_text(
+            json.dumps(
+                overview_payload(source_manifest, rows, files, exclude_rep),
+                ensure_ascii=False, indent=2,
+            ) + "\n",
+            encoding="utf-8",
+        )
     manifest = {
         **source_manifest,
         "site_data": {

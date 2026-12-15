@@ -34,7 +34,8 @@ const SEVERITY_DEDUCTIONS = {
 };
 
 let dbPromise;
-let overviewPromise;
+let overviewPromises = {};
+let excludeRep = localStorage.getItem("excludeRep") === "1";
 let routeToken = 0;
 
 function esc(value) {
@@ -87,7 +88,7 @@ async function getDb() {
       await db.instantiate(
         new URL(`./vendor/duckdb/duckdb-mvp.wasm?v=${BUILD_VERSION}`, import.meta.url).href,
       );
-      for (const name of ["surveys.parquet", "files.parquet", "rule_results.parquet", "file_index.parquet"]) {
+      for (const name of ["surveys.parquet", "surveys_excluding_rep.parquet", "files.parquet", "rule_results.parquet", "file_index.parquet"]) {
         await db.registerFileURL(
           name,
           dataUrl(`data/${name}`),
@@ -128,13 +129,20 @@ function parquet(path) {
   return `read_parquet(${sqlString(path.split("/").at(-1))})`;
 }
 async function getOverview() {
-  if (!overviewPromise) {
-    overviewPromise = fetch(dataUrl("data/overview.json"), { cache: "no-cache" }).then((res) => {
-      if (!res.ok) throw new Error(`overview.json: HTTP ${res.status}`);
+  const name = excludeRep ? "overview_excluding_rep.json" : "overview.json";
+  if (!overviewPromises[name]) {
+    overviewPromises[name] = fetch(dataUrl(`data/${name}`), { cache: "no-cache" }).then((res) => {
+      if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
       return res.json();
     });
   }
-  return overviewPromise;
+  return overviewPromises[name];
+}
+function surveysParquet() {
+  return parquet(excludeRep ? "data/surveys_excluding_rep.parquet" : "data/surveys.parquet");
+}
+function scopeNote() {
+  return excludeRep ? "（閲覧用を除く）" : "";
 }
 
 function distribution(title, summary) {
@@ -156,7 +164,7 @@ async function renderOverview() {
     <tr><td><code>${esc(r.rule_id)}</code></td><td>${esc(RULE_NAMES[r.rule_id] || "")}</td><td>${num(r.count)}</td></tr>`).join("");
   app.innerHTML = `
     <h1>全体概要</h1>
-    <p class="lead">e-StatのExcel統計表をHarunobuで評価した結果です。最終更新：${esc(o.updated_at || "—")}</p>
+    <p class="lead">e-Statのデータカタログに登録されたExcel統計表${excludeRep ? "（閲覧用を除く）" : "（閲覧用を含む）"}を対象に、Harunobuで順次評価した結果です。CSV・PDF・統計データベースは対象外です。最終更新：${esc(o.updated_at || "—")}</p>
     <div class="cards">
       <section class="card"><div class="label">評価済み</div><div class="value">${num(o.attempted_total)}</div><div class="sub">対象 ${num(o.target_total)}件（${pct(o.coverage, 2)}）</div></section>
       <section class="card"><div class="label">成功 / 失敗</div><div class="value">${num(o.succeeded_total)} / ${num(o.failed_total)}</div><div class="sub">失敗は詳細ページに理由を表示</div></section>
@@ -202,19 +210,19 @@ async function renderMinistries() {
     </section>`).join("");
   app.innerHTML = `
     <h1>府省別サマリー</h1>
-    <p class="lead">府省ごとの評価進捗と平均スコアです。最終更新：${esc(o.updated_at || "—")}</p>
+    <p class="lead">府省ごとの評価進捗と平均スコアです${scopeNote()}。最終更新：${esc(o.updated_at || "—")}</p>
     <div class="ministry-grid">${cards}</div>`;
 }
 
 async function renderSurveys() {
   const rows = await query(`
-    SELECT * FROM ${parquet("data/surveys.parquet")}
+    SELECT * FROM ${surveysParquet()}
     ORDER BY attempted_count DESC, statcode
   `);
   const ministries = [...new Set(rows.map((r) => r.kikanname).filter(Boolean))].sort();
   app.innerHTML = `
     <h1>統計調査一覧</h1>
-    <p class="lead">評価対象ファイルを持つ統計調査の一覧です。最大100件まで表示します。</p>
+    <p class="lead">評価対象ファイルを持つ統計調査の一覧です${scopeNote()}。最大100件まで表示します。</p>
     <div class="filters">
       <label>キーワード<input id="survey-q" type="search" placeholder="調査名・府省名・コード"></label>
       <label>府省<select id="survey-ministry"><option value="">すべて</option>${ministries.map((m) => `<option>${esc(m)}</option>`).join("")}</select></label>
@@ -295,7 +303,7 @@ async function renderSurveys() {
 
 async function renderSurvey(statcode) {
   const rows = await query(`
-    SELECT * FROM ${parquet("data/surveys.parquet")}
+    SELECT * FROM ${surveysParquet()}
     WHERE statcode = ${sqlString(statcode)} LIMIT 1
   `);
   if (!rows.length) throw new Error("統計調査が見つかりません。");
@@ -332,7 +340,7 @@ function fileFiltersFromQuery(params) {
 async function renderFiles(params, token) {
   const f = fileFiltersFromQuery(params);
   const surveys = await query(`
-    SELECT statcode, statname FROM ${parquet("data/surveys.parquet")}
+    SELECT statcode, statname FROM ${surveysParquet()}
     WHERE attempted_count > 0 ORDER BY statcode
   `);
   const surveyOptions = surveys.map((r) =>
@@ -341,7 +349,7 @@ async function renderFiles(params, token) {
     `<option value="${id}" ${id === f.rule ? "selected" : ""}>${id} ${esc(name)}</option>`).join("");
   app.innerHTML = `
     <h1>統計表・ファイル一覧</h1>
-    <p class="lead">評価済みファイルを表示します。最大100件まで表示します。</p>
+    <p class="lead">評価済みファイルを表示します${scopeNote()}。最大100件まで表示します。</p>
     <form id="file-filters" class="filters">
       <label>キーワード<input name="q" value="${esc(f.q)}" placeholder="表名・調査名・ID"></label>
       <label>統計調査<select name="statcode"><option value="">すべて</option>${surveyOptions}</select></label>
@@ -372,6 +380,7 @@ async function renderFiles(params, token) {
   });
 
   const where = [];
+  if (excludeRep) where.push("catalog_format <> 'XLS_REP'");
   if (f.q) {
     const q = sqlString(`%${f.q}%`);
     where.push(`(table_name ILIKE ${q} OR statname ILIKE ${q} OR stat_inf_id ILIKE ${q} OR resource_id ILIKE ${q})`);
@@ -561,6 +570,13 @@ async function route() {
   app.focus({ preventScroll: true });
 }
 
+const excludeRepToggle = document.querySelector("#exclude-rep");
+excludeRepToggle.checked = excludeRep;
+excludeRepToggle.addEventListener("change", () => {
+  excludeRep = excludeRepToggle.checked;
+  localStorage.setItem("excludeRep", excludeRep ? "1" : "0");
+  route();
+});
 document.querySelector("#id-search").addEventListener("submit", (event) => {
   event.preventDefault();
   const id = document.querySelector("#id-query").value.trim();
