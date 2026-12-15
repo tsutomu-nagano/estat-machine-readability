@@ -1,6 +1,10 @@
 name: Evaluate e-Stat files
 
 on:
+  push:
+    # きなこがこのファイルをpushすると手動起動の代わりになる
+    paths:
+      - ".github/trigger-evaluate.txt"
   schedule:
     # Every 6 hours (UTC), offset from the top of the hour.
     - cron: "17 */3 * * *"
