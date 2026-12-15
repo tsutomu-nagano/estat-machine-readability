@@ -20,12 +20,14 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -386,31 +388,73 @@ def base_row(resource: dict, attempts: int = 1) -> dict:
     }
 
 
-def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, list[dict], dict]:
+def download_resource(resource: dict, args, attempts: int = 1):
+    """Download one file (called sequentially from the main thread).
+
+    Returns (row, workdir, target, original_format, timings, started, early)
+    where early is a finished (row, rule_rows, timings) for failures that
+    need no analysis, else None.  The caller owns workdir cleanup when
+    early is None (finish_resource cleans up).
+    """
     row = base_row(resource, attempts)
-    rule_rows: list[dict] = []
     timings: dict[str, float | None] = {"download_sec": None, "convert_sec": None, "analyze_sec": None}
     process_started = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix="estat-mr-") as tmp:
-        workdir = Path(tmp)
-        downloaded = workdir / "download.bin"
+    workdir = Path(tempfile.mkdtemp(prefix="estat-mr-"))
+    downloaded = workdir / "download.bin"
+    try:
+        phase_started = time.monotonic()
         try:
-            phase_started = time.monotonic()
-            try:
-                size, digest = download(row["download_url"], downloaded, args.download_timeout, args.max_bytes)
-            finally:
-                timings["download_sec"] = round(time.monotonic() - phase_started, 3)
-            row["source_size"] = size
-            row["source_sha256"] = digest
-            original_format = detect_format(downloaded)
-            if original_format is None:
-                row["status"] = "bad_content"
-                row["error"] = "downloaded content is not XLS/XLSX/XLSM"
-                timings["total_sec"] = round(time.monotonic() - process_started, 3)
-                return row, rule_rows, timings
-            row["original_format"] = original_format
-            target = workdir / f"input.{original_format}"
-            downloaded.replace(target)
+            size, digest = download(row["download_url"], downloaded, args.download_timeout, args.max_bytes)
+        finally:
+            timings["download_sec"] = round(time.monotonic() - phase_started, 3)
+    except StopBatch:
+        shutil.rmtree(workdir, ignore_errors=True)
+        raise
+    except Exception as exc:
+        early = failure_result(row, exc, timings, process_started)
+        shutil.rmtree(workdir, ignore_errors=True)
+        return row, None, None, None, timings, process_started, early
+    row["source_size"] = size
+    row["source_sha256"] = digest
+    original_format = detect_format(downloaded)
+    if original_format is None:
+        row["status"] = "bad_content"
+        row["error"] = "downloaded content is not XLS/XLSX/XLSM"
+        timings["total_sec"] = round(time.monotonic() - process_started, 3)
+        shutil.rmtree(workdir, ignore_errors=True)
+        return row, None, None, None, timings, process_started, (row, [], timings)
+    row["original_format"] = original_format
+    target = workdir / f"input.{original_format}"
+    downloaded.replace(target)
+    return row, workdir, target, original_format, timings, process_started, None
+
+
+def failure_result(row: dict, exc: Exception, timings: dict, process_started: float):
+    if isinstance(exc, subprocess.TimeoutExpired):
+        row["status"] = "timeout"
+        row["error"] = f"{exc.cmd[0]} timed out after {exc.timeout}s"[:500]
+    else:
+        message = str(exc)
+        if message.startswith("too_large"):
+            row["status"] = "too_large"
+        elif re.fullmatch(r"HTTP \d{3}", message):
+            code = int(message.removeprefix("HTTP "))
+            # Transient server errors are retryable; other HTTP errors
+            # (for example a removed file) are treated as permanent.
+            row["status"] = "failed" if code in {408, 425, 500, 502, 504} else f"http_{code}"
+        else:
+            row["status"] = "failed"
+        row["error"] = f"{type(exc).__name__}: {exc}"[:500]
+    timings["total_sec"] = round(time.monotonic() - process_started, 3)
+    return row, [], timings
+
+
+def finish_resource(row: dict, workdir: Path, target: Path, original_format: str,
+                    args, timings: dict, process_started: float) -> tuple[dict, list[dict], dict]:
+    """Convert + analyze one downloaded file (worker thread; subprocesses)."""
+    rule_rows: list[dict] = []
+    try:
+        try:
             if original_format == "xls":
                 phase_started = time.monotonic()
                 try:
@@ -424,27 +468,10 @@ def process_resource(resource: dict, args, attempts: int = 1) -> tuple[dict, lis
                 analysis = run_analyze_subprocess(target, args.analyze_timeout)
             finally:
                 timings["analyze_sec"] = round(time.monotonic() - phase_started, 3)
-        except StopBatch:
-            raise
-        except subprocess.TimeoutExpired as exc:
-            row["status"] = "timeout"
-            row["error"] = f"{exc.cmd[0]} timed out after {exc.timeout}s"[:500]
-            timings["total_sec"] = round(time.monotonic() - process_started, 3)
-            return row, rule_rows, timings
         except Exception as exc:  # per-file failures are recorded, not fatal
-            message = str(exc)
-            if message.startswith("too_large"):
-                row["status"] = "too_large"
-            elif re.fullmatch(r"HTTP \d{3}", message):
-                code = int(message.removeprefix("HTTP "))
-                # Transient server errors are retryable; other HTTP errors
-                # (for example a removed file) are treated as permanent.
-                row["status"] = "failed" if code in {408, 425, 500, 502, 504} else f"http_{code}"
-            else:
-                row["status"] = "failed"
-            row["error"] = f"{type(exc).__name__}: {exc}"[:500]
-            timings["total_sec"] = round(time.monotonic() - process_started, 3)
-            return row, rule_rows, timings
+            return failure_result(row, exc, timings, process_started)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
 
     row["status"] = "succeeded"
     row["harunobu_version"] = analysis["harunobu_version"]
@@ -597,6 +624,8 @@ def main() -> int:
     parser.add_argument("--download-timeout", type=float, default=60)
     parser.add_argument("--convert-timeout", type=float, default=180)
     parser.add_argument("--analyze-timeout", type=float, default=300)
+    parser.add_argument("--analyze-workers", type=int, default=4,
+                        help="parallel convert/analyze workers; downloads stay sequential")
     parser.add_argument("--changed-out", type=Path)
     parser.add_argument("--analyze-one", metavar="PATH")
     parser.add_argument("--aggregate-only", action="store_true",
@@ -633,19 +662,9 @@ def main() -> int:
     new_rules: list[dict] = []
     stopped_reason = None
     last_start = 0.0
-    for index, resource in enumerate(batch, start=1):
-        wait = args.min_interval - (time.monotonic() - last_start)
-        if last_start and wait > 0:
-            time.sleep(wait)
-        last_start = time.monotonic()
-        started_at = now_iso()
-        try:
-            previous = existing_by_id.get(clean(resource.get("@id")))
-            row, rule_rows, timings = process_resource(resource, args, (previous.get("attempts") or 0) + 1 if previous else 1)
-        except StopBatch as exc:
-            stopped_reason = str(exc)
-            print(f"STOP: {stopped_reason}", flush=True)
-            break
+
+    def collect(index: int, started_at: str, result) -> None:
+        row, rule_rows, timings = result
         new_files.append(row)
         new_rules.extend(rule_rows)
         print(json.dumps({
@@ -660,6 +679,45 @@ def main() -> int:
             "total_sec": timings["total_sec"],
             "error": row["error"],
         }, ensure_ascii=False), flush=True)
+
+    # Downloads stay sequential with the min start interval; conversion and
+    # Harunobu analysis (subprocesses) run in parallel workers.  In-flight
+    # files are capped to bound disk/memory.
+    workers = max(1, args.analyze_workers)
+    in_flight_cap = threading.Semaphore(workers + 2)
+    futures: dict = {}
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        for index, resource in enumerate(batch, start=1):
+            in_flight_cap.acquire()
+            wait = args.min_interval - (time.monotonic() - last_start)
+            if last_start and wait > 0:
+                time.sleep(wait)
+            last_start = time.monotonic()
+            started_at = now_iso()
+            try:
+                previous = existing_by_id.get(clean(resource.get("@id")))
+                row, workdir, target, original_format, timings, started, early = download_resource(
+                    resource, args, (previous.get("attempts") or 0) + 1 if previous else 1)
+            except StopBatch as exc:
+                in_flight_cap.release()
+                stopped_reason = str(exc)
+                print(f"STOP: {stopped_reason}", flush=True)
+                break
+            if early is not None:
+                in_flight_cap.release()
+                collect(index, started_at, early)
+            else:
+                def job(row=row, workdir=workdir, target=target,
+                        original_format=original_format, timings=timings, started=started):
+                    try:
+                        return finish_resource(row, workdir, target, original_format, args, timings, started)
+                    finally:
+                        in_flight_cap.release()
+                futures[executor.submit(job)] = (index, started_at)
+            for future in [f for f in futures if f.done()]:
+                collect(*futures.pop(future), future.result())
+        for future, (index, started_at) in futures.items():
+            collect(index, started_at, future.result())
 
     changed: list[str] = []
     if new_files:
