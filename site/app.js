@@ -509,21 +509,17 @@ async function renderFileDetail(id) {
 }
 
 function renderRules() {
-  const groups = [1, 2, 3].map((level) => {
-    const rows = Object.entries(RULE_NAMES)
-      .filter(([id]) => id.startsWith(`L${level}-`))
-      .map(([id, name]) => {
-        const [severity, note] = RULE_SEVERITY[id] || ["—"];
-        const badgeClass = severity.includes("FATAL") ? "badge danger"
-          : severity === "CRITICAL" ? "badge warning" : "badge";
-        const deduction = SEVERITY_DEDUCTIONS[level][severity];
-        const effect = severity === "FATAL" ? "強制0点"
-          : deduction != null ? `−${deduction}点` : "";
-        return `<tr><td><code>${id}</code></td><td>${esc(name)}${note ? `<br><span class="muted">${esc(note)}</span>` : ""}</td>
-          <td><span class="${badgeClass}">${esc(severity)}</span>${effect ? ` <span class="muted">${effect}</span>` : ""}</td></tr>`;
-      }).join("");
-    return `<section class="panel"><h2>Level ${level}</h2>
-      <div class="table-wrap"><table class="rules-table"><thead><tr><th>ルール</th><th>内容</th><th>重大度</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  const rows = Object.entries(RULE_NAMES).map(([id, name]) => {
+    const level = Number(id[1]);
+    const [severity, note] = RULE_SEVERITY[id] || ["—"];
+    const badgeClass = severity.includes("FATAL") ? "badge danger"
+      : severity === "CRITICAL" ? "badge warning" : "badge";
+    const deduction = SEVERITY_DEDUCTIONS[level][severity];
+    const effect = severity === "FATAL" ? "強制0点"
+      : deduction != null ? `−${deduction}点` : "";
+    return `<tr><td>Level ${level}</td><td><code>${id}</code></td>
+      <td>${esc(name)}${note ? ` <span class="muted">（${esc(note)}）</span>` : ""}</td>
+      <td><span class="${badgeClass}">${esc(severity)}</span>${effect ? ` <span class="muted">${effect}</span>` : ""}</td></tr>`;
   }).join("");
   app.innerHTML = `
     <h1>スコアのルール</h1>
@@ -538,7 +534,9 @@ function renderRules() {
       </ul>
       <p>詳しくは${safeLink("https://www.digital.go.jp/resources/machine-readability-rule/harunobu", "デジタル庁のHarunobuページ")}を参照してください。</p>
     </section>
-    <div class="grid-2">${groups}</div>`;
+    <section class="panel"><h2>ルール一覧</h2>
+      <div class="table-wrap"><table class="rules-table"><thead><tr><th>レベル</th><th>ルール</th><th>内容</th><th>重大度</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </section>`;
 }
 
 async function route() {
