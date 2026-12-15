@@ -538,7 +538,7 @@ def survey_rows(surveys: list[dict], file_rows: list[dict]) -> list[dict]:
     return output
 
 
-def write_manifest(surveys: list[dict], file_rows: list[dict], args, stopped_reason: str | None) -> Path:
+def write_manifest(surveys: list[dict], file_rows: list[dict], args, stopped_reason: str | None, archived_attempted_total: int = 0) -> Path:
     parts = []
     for kind in ("files", "rule_results"):
         for part in existing_parts(kind):
@@ -564,6 +564,7 @@ def write_manifest(surveys: list[dict], file_rows: list[dict], args, stopped_rea
             s.get("target_count_excluding_rep") or 0 for s in surveys
         ),
         "attempted_total": len(file_rows),
+        "archived_attempted_total": archived_attempted_total,
         "status_counts": dict(sorted(statuses.items())),
         "harunobu_mode": "thorough",
         "ai_disabled": True,
@@ -598,6 +599,8 @@ def main() -> int:
     parser.add_argument("--analyze-timeout", type=float, default=300)
     parser.add_argument("--changed-out", type=Path)
     parser.add_argument("--analyze-one", metavar="PATH")
+    parser.add_argument("--aggregate-only", action="store_true",
+                        help="regenerate surveys/manifest from existing parts without downloading")
     args = parser.parse_args()
 
     if args.analyze_one:
@@ -617,7 +620,7 @@ def main() -> int:
         if clean(r.get("@id")) not in existing_by_id
         or is_retryable(existing_by_id[clean(r.get("@id"))])
     ]
-    batch = pending[:args.limit]
+    batch = [] if args.aggregate_only else pending[:args.limit]
     print(json.dumps({
         "target_total": len(resources),
         "already_attempted": len(existing),
@@ -676,17 +679,29 @@ def main() -> int:
             changed.append(write_b64_parquet(path, rows, RULE_SCHEMA)["path"])
 
     all_files = latest_rows(existing + new_files)
+    # 集計は現在カタログに掲載中のファイルだけで行う。カタログから消えた
+    # 評価済みファイル（掲載終了分）は part に履歴として残し、件数だけ別に記録する。
+    current_ids = {clean(r.get("@id")) for r in resources}
+    current_files = [r for r in all_files if r["resource_id"] in current_ids]
+    archived_attempted_total = len(all_files) - len(current_files)
     surveys_path = REPO_ROOT / "data" / "surveys.parquet.b64"
-    changed.append(write_b64_parquet(surveys_path, survey_rows(surveys, all_files), SURVEY_SCHEMA)["path"])
-    manifest_path = write_manifest(surveys, all_files, args, stopped_reason)
+    changed.append(write_b64_parquet(surveys_path, survey_rows(surveys, current_files), SURVEY_SCHEMA)["path"])
+    manifest_path = write_manifest(surveys, current_files, args, stopped_reason, archived_attempted_total)
     changed.append(str(manifest_path.relative_to(REPO_ROOT)))
+    archived_path = REPO_ROOT / "data" / "archived_ids.json"
+    archived_path.write_text(
+        json.dumps(sorted(r["resource_id"] for r in all_files if r["resource_id"] not in current_ids)) + "\n",
+        encoding="utf-8",
+    )
+    changed.append(str(archived_path.relative_to(REPO_ROOT)))
 
     summary = {
         "attempted_this_batch": len(new_files),
         "status_counts_this_batch": dict(sorted(Counter(r["status"] for r in new_files).items())),
-        "attempted_total": len(all_files),
+        "attempted_total": len(current_files),
+        "archived_attempted_total": archived_attempted_total,
         "target_total": len(resources),
-        "remaining": len(resources) - len(all_files),
+        "remaining": len(resources) - len(current_files),
         "stopped_reason": stopped_reason,
         "changed_paths": changed,
     }
