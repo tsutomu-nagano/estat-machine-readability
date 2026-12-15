@@ -336,3 +336,10 @@ code {
 .rules-table th, .rules-table td { white-space: nowrap; }
 
 .exclude-rep { color: #fff; white-space: nowrap; font-size: 0.9rem; }
+@media (min-width: 761px) {
+  .site-header { flex-wrap: nowrap; gap: 12px 16px; padding: 12px max(16px, calc((100vw - 1400px) / 2)); }
+  .brand { font-size: 1rem; }
+  nav { flex-wrap: nowrap; }
+  nav a { padding: 6px 7px; white-space: nowrap; }
+  .id-search input { min-width: 0; width: 170px; }
+}
