@@ -36,6 +36,7 @@ const SEVERITY_DEDUCTIONS = {
 let dbPromise;
 let overviewPromises = {};
 let excludeRep = localStorage.getItem("excludeRep") === "1";
+let excludeForcedDist = localStorage.getItem("excludeForcedDist") === "1";
 let routeToken = 0;
 
 function esc(value) {
@@ -171,10 +172,11 @@ async function renderOverview() {
       <section class="card"><div class="label">着手した統計調査</div><div class="value">${num(o.survey_attempted)}</div><div class="sub">全 ${num(o.survey_total)}調査</div></section>
       <section class="card"><div class="label">XLS→XLSX変換後</div><div class="value">${num(o.converted_total)}</div><div class="sub">変換後ファイルのスコア</div></section>
     </div>
+    <p><label class="toggle-label"><input type="checkbox" id="exclude-forced-dist" ${excludeForcedDist ? "checked" : ""}> スコア分布から強制0点を除く</label></p>
     <div class="grid-2">
-      ${distribution("Level 1 スコア分布", o.scores?.l1)}
-      ${distribution("Level 2 スコア分布", o.scores?.l2)}
-      ${distribution("Level 3 スコア分布", o.scores?.l3)}
+      ${distribution("Level 1 スコア分布", (excludeForcedDist ? o.scores_excluding_forced_zero : o.scores)?.l1)}
+      ${distribution("Level 2 スコア分布", (excludeForcedDist ? o.scores_excluding_forced_zero : o.scores)?.l2)}
+      ${distribution("Level 3 スコア分布", (excludeForcedDist ? o.scores_excluding_forced_zero : o.scores)?.l3)}
       <section class="panel"><h2>強制0点</h2>
         <p>Level 1：${num(o.forced_zero?.l1)}件<br>Level 2：${num(o.forced_zero?.l2)}件<br>Level 3：${num(o.forced_zero?.l3)}件</p>
         <p class="muted">重大度FATALのルールに違反すると、そのレベルのスコアは0点になります。</p>
@@ -182,6 +184,11 @@ async function renderOverview() {
     </div>
     <h2>失敗ルールランキング</h2>
     <div class="table-wrap"><table><thead><tr><th>ルール</th><th>内容</th><th>ファイル数</th></tr></thead><tbody>${ranking}</tbody></table></div>`;
+  document.querySelector("#exclude-forced-dist")?.addEventListener("change", (e) => {
+    excludeForcedDist = e.target.checked;
+    localStorage.setItem("excludeForcedDist", excludeForcedDist ? "1" : "0");
+    renderOverview();
+  });
 }
 
 function waffleMetric(label, value, display, danger = false) {

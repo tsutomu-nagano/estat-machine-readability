@@ -156,6 +156,13 @@ def overview_payload(source_manifest, surveys_rows, files, exclude_rep):
         "original_format_counts": dict(collections.Counter(r.get("original_format") or "unknown" for r in scoped)),
         "converted_total": sum(1 for r in scoped if r.get("converted")),
         "scores": {level: score_summary(succeeded, f"{level}_score") for level in ("l1", "l2", "l3")},
+        "scores_excluding_forced_zero": {
+            level: score_summary(
+                [r for r in succeeded if not r.get(f"{level}_forced_zero")],
+                f"{level}_score",
+            )
+            for level in ("l1", "l2", "l3")
+        },
         "forced_zero": {
             level: sum(1 for r in succeeded if r.get(f"{level}_forced_zero"))
             for level in ("l1", "l2", "l3")
