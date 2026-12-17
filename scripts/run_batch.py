@@ -624,7 +624,7 @@ def main() -> int:
     parser.add_argument("--download-timeout", type=float, default=60)
     parser.add_argument("--convert-timeout", type=float, default=180)
     parser.add_argument("--analyze-timeout", type=float, default=300)
-    parser.add_argument("--analyze-workers", type=int, default=4,
+    parser.add_argument("--analyze-workers", type=int, default=2,
                         help="parallel convert/analyze workers; downloads stay sequential")
     parser.add_argument("--changed-out", type=Path)
     parser.add_argument("--analyze-one", metavar="PATH")
