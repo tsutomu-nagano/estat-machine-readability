@@ -274,6 +274,14 @@ SEVERITY_RANK = {"info": 0, "minor": 1, "major": 2, "critical": 3, "fatal": 4}
 def analyze_one(path: str) -> dict:
     """Run Harunobu in this process (invoked as a subprocess per file)."""
     os.environ["HARUNOBU_AI_DISABLED"] = "1"
+    # 巨大ファイルでメモリを使い切ってランナーごと落とされないよう、
+    # 解析プロセス自身に上限を付ける。超えたファイルは失敗として記録される。
+    try:
+        import resource
+        limit = 6 * 1024 * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+    except Exception:
+        pass
     import harunobu
     from harunobu.core.scorer import LevelScorer
 
