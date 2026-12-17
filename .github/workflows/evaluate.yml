@@ -101,17 +101,38 @@ jobs:
           fi
           soffice --version
 
-      - name: Download and evaluate a rate-limited batch
+      - name: Download and evaluate a rate-limited batch (checkpoint every 500)
         if: steps.guard.outputs.skip != 'true'
         shell: bash
         run: |
           catalog_snapshot=$(python3 -c "from pathlib import Path; v=Path('.catalog/resource/lastupdate.txt').read_text().strip(); print(f'{v[:4]}-{v[4:6]}-{v[6:8]}')")
-          python scripts/run_batch.py \
-            --catalog-dir .catalog/resource/org \
-            --catalog-snapshot "$catalog_snapshot" \
-            --limit "$BATCH_LIMIT" \
-            --min-interval "$MIN_INTERVAL" \
-            --changed-out /tmp/estat-mr-changed.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remaining="$BATCH_LIMIT"
+          while [ "$remaining" -gt 0 ]; do
+            chunk=500
+            if [ "$remaining" -lt 500 ]; then chunk="$remaining"; fi
+            python scripts/run_batch.py \
+              --catalog-dir .catalog/resource/org \
+              --catalog-snapshot "$catalog_snapshot" \
+              --limit "$chunk" \
+              --min-interval "$MIN_INTERVAL" \
+              --changed-out /tmp/estat-mr-changed.txt
+            # 500件ごとにcommit/pushして、途中で落ちても済んだ分を残す
+            if ! git diff --quiet -- data || [ -n "$(git ls-files --others --exclude-standard -- data)" ]; then
+              attempted=$(python3 -c "import json; print(json.load(open('data/manifest.json'))['attempted_total'])")
+              git add data
+              git commit -m "Add Harunobu results (${attempted} attempted)"
+              git pull --rebase origin main
+              git push origin HEAD:main
+            fi
+            stopped=$(python3 -c "import json; print(json.load(open('data/manifest.json')).get('last_batch_stopped_reason') or '')")
+            if [ -n "$stopped" ]; then
+              echo "Stopped: $stopped"
+              break
+            fi
+            remaining=$((remaining - chunk))
+          done
 
       - name: Save results as artifact (insurance against push failure)
         if: steps.guard.outputs.skip != 'true'
