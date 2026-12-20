@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T02:16:59+09:00",
+  "updated_at": "2026-12-21T02:38:40+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-19",
   "target_total": 1014490,
   "target_total_excluding_rep": 946482,
-  "attempted_total": 96484,
+  "attempted_total": 96979,
   "archived_attempted_total": 188,
   "status_counts": {
     "failed": 116,
     "http_404": 1,
-    "succeeded": 96342,
+    "succeeded": 96837,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2217,6 +2217,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000083.parquet.b64",
+      "rows": 5,
+      "parquet_bytes": 15670,
+      "encoded_bytes": 21171,
+      "sha256": "8fabd2f0ab3cdbc64105c01c559981ee7d913e50e2984bda6268d5dce1b54bb0"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -2268,6 +2277,15 @@
       "parquet_bytes": 50165,
       "encoded_bytes": 67769,
       "sha256": "a3abfc776eba964df9cdd52c291e612e8bac2f067347ae10bf409d487fc3d979"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000007.parquet.b64",
+      "rows": 495,
+      "parquet_bytes": 49491,
+      "encoded_bytes": 66857,
+      "sha256": "57225d0e523515e09a99a5ba6d8345b29297ef58cf90f7d41a6a7d2e1b73c040"
     },
     {
       "kind": "rule_results",
@@ -4176,6 +4194,15 @@
       "parquet_bytes": 182824,
       "encoded_bytes": 246976,
       "sha256": "0fb192a23eb8fd673a697de6aa9c7009e8ee2e96b2abfeaf9a89098e7f74521c"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000007.parquet.b64",
+      "rows": 13860,
+      "parquet_bytes": 159625,
+      "encoded_bytes": 215637,
+      "sha256": "1fb3e10d4aad90345c351369e0fb25eca9f38c33ae9aab65ad69527674c31101"
     }
   ]
 }
