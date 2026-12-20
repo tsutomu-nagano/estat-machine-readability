@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T01:54:55+09:00",
+  "updated_at": "2026-12-21T02:16:59+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-19",
   "target_total": 1014490,
   "target_total_excluding_rep": 946482,
-  "attempted_total": 95988,
+  "attempted_total": 96484,
   "archived_attempted_total": 188,
   "status_counts": {
     "failed": 116,
     "http_404": 1,
-    "succeeded": 95846,
+    "succeeded": 96342,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2208,6 +2208,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000082.parquet.b64",
+      "rows": 4,
+      "parquet_bytes": 15578,
+      "encoded_bytes": 21046,
+      "sha256": "ec1e245bb1223fae7739eaf6a2c0c51323ef758e1f1f03c4293c754e42189f8f"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -2250,6 +2259,15 @@
       "parquet_bytes": 51500,
       "encoded_bytes": 69572,
       "sha256": "9be7a3ea95ad6aa0701f95d18e88d5e76b28277be721e366153c6c9fb44444d4"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000006.parquet.b64",
+      "rows": 496,
+      "parquet_bytes": 50165,
+      "encoded_bytes": 67769,
+      "sha256": "a3abfc776eba964df9cdd52c291e612e8bac2f067347ae10bf409d487fc3d979"
     },
     {
       "kind": "rule_results",
@@ -4149,6 +4167,15 @@
       "parquet_bytes": 180904,
       "encoded_bytes": 244382,
       "sha256": "5312577c946c3aa9039691f250f5f1bea204c1c0142bb552c44c3dfdf5142de3"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000006.parquet.b64",
+      "rows": 13888,
+      "parquet_bytes": 182824,
+      "encoded_bytes": 246976,
+      "sha256": "0fb192a23eb8fd673a697de6aa9c7009e8ee2e96b2abfeaf9a89098e7f74521c"
     }
   ]
 }
