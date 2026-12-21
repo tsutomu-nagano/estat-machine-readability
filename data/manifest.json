@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T17:50:48+09:00",
+  "updated_at": "2026-12-21T18:12:23+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-21",
   "target_total": 1015375,
   "target_total_excluding_rep": 946907,
-  "attempted_total": 115965,
+  "attempted_total": 116463,
   "archived_attempted_total": 194,
   "status_counts": {
     "failed": 114,
     "http_404": 3,
-    "succeeded": 115822,
+    "succeeded": 116320,
     "timeout": 1,
     "too_large": 25
   },
@@ -2272,6 +2272,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000088.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 16264,
+      "encoded_bytes": 21974,
+      "sha256": "002fda9fa42e896cd4d7733bb91ecdc0e4266e96dd7bd418e4a22045822a0d79"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -2674,6 +2683,15 @@
       "parquet_bytes": 51957,
       "encoded_bytes": 70188,
       "sha256": "d1eb599ddb5ad8fcc741da6595743bb170a8ee93e3a6a75de4943ac3454a40b2"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000046.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 52039,
+      "encoded_bytes": 70301,
+      "sha256": "aebba3b2c0772c8d058dbf6f36c542b75dd2e6a230303be31a787e812a4e93cd"
     },
     {
       "kind": "rule_results",
@@ -4951,6 +4969,15 @@
       "parquet_bytes": 195284,
       "encoded_bytes": 263807,
       "sha256": "0e7724f2780d448951c0692f6dacbcbfae9047872062fe41396248b42abc1986"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000046.parquet.b64",
+      "rows": 13944,
+      "parquet_bytes": 219677,
+      "encoded_bytes": 296758,
+      "sha256": "fcb428ed40c39859fa76c6b8b95b43f1c1efca34580ee01ec781938f01c8cb5f"
     }
   ]
 }
