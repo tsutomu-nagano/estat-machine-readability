@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T23:19:48+09:00",
+  "updated_at": "2026-12-22T00:01:59+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-21",
   "target_total": 1015375,
   "target_total_excluding_rep": 946907,
-  "attempted_total": 124941,
+  "attempted_total": 125439,
   "archived_attempted_total": 194,
   "status_counts": {
     "failed": 112,
     "http_404": 3,
-    "succeeded": 124800,
+    "succeeded": 125298,
     "timeout": 1,
     "too_large": 25
   },
@@ -2353,6 +2353,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000097.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 14953,
+      "encoded_bytes": 20203,
+      "sha256": "f289b9cdc4eeff53660625cbfb8bec4e5d9bedac3d52611d1e7efc98af548c2f"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -2917,6 +2926,15 @@
       "parquet_bytes": 51726,
       "encoded_bytes": 69876,
       "sha256": "ecf535206e9546ec9c1319a23fc1546e548f27fca21823882ba76416f8a9e9d6"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000064.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 57156,
+      "encoded_bytes": 77211,
+      "sha256": "185c05918f662a136df733b1e49b52f53d542c345734d545cdfb223f5bdbe8c7"
     },
     {
       "kind": "rule_results",
@@ -5374,6 +5392,15 @@
       "parquet_bytes": 202339,
       "encoded_bytes": 273338,
       "sha256": "842314867c4b1fd625cf540f4dc5c390c1bbfdab7ef3a4de06ff7d643bc166ed"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000064.parquet.b64",
+      "rows": 13944,
+      "parquet_bytes": 260805,
+      "encoded_bytes": 352316,
+      "sha256": "6b086d2f3a94c69649c846b86dde0e77a74506cbda88ccc37419220bc45a1793"
     }
   ]
 }
