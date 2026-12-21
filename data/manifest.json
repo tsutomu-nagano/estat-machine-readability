@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T22:44:28+09:00",
+  "updated_at": "2026-12-21T23:02:57+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-21",
   "target_total": 1015375,
   "target_total_excluding_rep": 946907,
-  "attempted_total": 123944,
+  "attempted_total": 124441,
   "archived_attempted_total": 194,
   "status_counts": {
     "failed": 112,
     "http_404": 3,
-    "succeeded": 123803,
+    "succeeded": 124300,
     "timeout": 1,
     "too_large": 25
   },
@@ -2344,6 +2344,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000096.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 14955,
+      "encoded_bytes": 20203,
+      "sha256": "bb2fe742cdf4b7a0b2d56ab197e8947b29c535c97037cbf6b4dfcc486b89766c"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -2890,6 +2899,15 @@
       "parquet_bytes": 52003,
       "encoded_bytes": 70253,
       "sha256": "6702dda46c369b4990e1316b378de23ec770ced595c94db62965e3711aafc4f1"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000062.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 52719,
+      "encoded_bytes": 71217,
+      "sha256": "33f6e6451961a0233e6dca163386f34c9da07a5d1bbb138f9133dba66b2de1b1"
     },
     {
       "kind": "rule_results",
@@ -5329,6 +5347,15 @@
       "parquet_bytes": 200939,
       "encoded_bytes": 271446,
       "sha256": "7ffcad2698627fba000afef8d50580734e917acbe7bc95d399dabb856519764b"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000062.parquet.b64",
+      "rows": 13916,
+      "parquet_bytes": 200927,
+      "encoded_bytes": 271430,
+      "sha256": "f3ec153706b78efce7bb2095ed599a99700847e81ad1703cf44aa8b0bbfaf72e"
     }
   ]
 }
