@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T20:40:08+09:00",
+  "updated_at": "2026-12-21T20:59:22+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-21",
   "target_total": 1015375,
   "target_total_excluding_rep": 946907,
-  "attempted_total": 120452,
+  "attempted_total": 120949,
   "archived_attempted_total": 194,
   "status_counts": {
     "failed": 114,
     "http_404": 3,
-    "succeeded": 120309,
+    "succeeded": 120806,
     "timeout": 1,
     "too_large": 25
   },
@@ -2308,6 +2308,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000092.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 15426,
+      "encoded_bytes": 20839,
+      "sha256": "1c2da08ed3ba1ca992e4f7bdecb328e31912175904cdc5131e2e03a822708099"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -2791,6 +2800,15 @@
       "parquet_bytes": 52559,
       "encoded_bytes": 71003,
       "sha256": "2e9938ffd0e30f9f6a028c7c9bebdef91cf32f11b3a3fb9d62c5877d23a9a174"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000055.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 52348,
+      "encoded_bytes": 70719,
+      "sha256": "15aeca120cc00371743cb03421a0d0da6bd830d047e9b40b978ff3ca028ce1f8"
     },
     {
       "kind": "rule_results",
@@ -5149,6 +5167,15 @@
       "parquet_bytes": 194706,
       "encoded_bytes": 263024,
       "sha256": "dbc835924ef2131219e157f6053deb25e9e02ad4f3f6fded6957abfff561d4a0"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000055.parquet.b64",
+      "rows": 13916,
+      "parquet_bytes": 235475,
+      "encoded_bytes": 318100,
+      "sha256": "40706b22ea20e7a51b19207ba0ec488e6270705221c7542a61642fc301bfbeee"
     }
   ]
 }
