@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T02:07:06+09:00",
+  "updated_at": "2026-12-23T02:37:06+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
@@ -25,7 +25,7 @@
       503
     ]
   },
-  "last_batch_stopped_reason": null,
+  "last_batch_stopped_reason": "HTTP 503; stopping batch to avoid load",
   "encoding": "Parquet bytes base64-encoded as *.parquet.b64",
   "parts": [
     {
