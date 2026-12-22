@@ -1,17 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T09:38:07+09:00",
+  "updated_at": "2026-12-22T09:57:41+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
   "target_total_excluding_rep": 946916,
-  "attempted_total": 134938,
+  "attempted_total": 135435,
   "archived_attempted_total": 195,
   "status_counts": {
-    "failed": 114,
+    "failed": 115,
     "http_404": 3,
-    "succeeded": 134795,
-    "timeout": 1,
+    "succeeded": 135292,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2362,6 +2361,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000098.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 16099,
+      "encoded_bytes": 21751,
+      "sha256": "f6293eb394f299b0a3183a017a12cb477d9fbaa931f0a12152e16be78a7dcf29"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -3106,6 +3114,15 @@
       "parquet_bytes": 51180,
       "encoded_bytes": 69138,
       "sha256": "d85ead23f4e2e6a55ff6262ec9e39fb21e0dbcced31d5224eeedf186494ccf63"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000084.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 52125,
+      "encoded_bytes": 70415,
+      "sha256": "d657faac76ac210528f10d84fca22be2708b4db367b5a3966ec5368dcf67d377"
     },
     {
       "kind": "rule_results",
@@ -5743,6 +5760,15 @@
       "parquet_bytes": 185190,
       "encoded_bytes": 250169,
       "sha256": "4ca588b5ce1f6caaef58e9f1a1bc4b25bcc96d11e86ec672d094b521d2f7197e"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000084.parquet.b64",
+      "rows": 13916,
+      "parquet_bytes": 191000,
+      "encoded_bytes": 258019,
+      "sha256": "94b5cffbb8d2e5a80618e154aa88e7ae9177644cce9e7402b2dccda2b7d4ad51"
     }
   ]
 }
