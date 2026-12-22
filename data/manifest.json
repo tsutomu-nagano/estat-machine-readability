@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T21:22:25+09:00",
+  "updated_at": "2026-12-22T21:49:04+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
   "target_total_excluding_rep": 946916,
-  "attempted_total": 152420,
+  "attempted_total": 152917,
   "archived_attempted_total": 195,
   "status_counts": {
-    "failed": 115,
+    "failed": 117,
     "http_404": 3,
-    "succeeded": 152277,
+    "succeeded": 152772,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2406,6 +2406,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000103.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 15125,
+      "encoded_bytes": 20434,
+      "sha256": "9bcb97ddd2f8ff1ef922c5c082034818b93e0a8916d6a95b3876507db4083796"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -3465,6 +3474,15 @@
       "parquet_bytes": 55747,
       "encoded_bytes": 75311,
       "sha256": "496ea01d172f44b8943429763c4297f00b6ea2ba64bff446cd06ace091691f5a"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000119.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 58909,
+      "encoded_bytes": 79582,
+      "sha256": "f3811a19ab158562435472f80dad0a34751d8352da41f07390bfef37fbeb61c0"
     },
     {
       "kind": "rule_results",
@@ -6417,6 +6435,15 @@
       "parquet_bytes": 154603,
       "encoded_bytes": 208853,
       "sha256": "387ef3e8b615a3890d33bb26f53d586fed4f0719421a39cada749d8a4627f390"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000119.parquet.b64",
+      "rows": 13860,
+      "parquet_bytes": 131437,
+      "encoded_bytes": 177558,
+      "sha256": "1e2ca77a47f8e60aed4fd44af21f84367b0f7fb0a1679636b9b32253a7c3dc74"
     }
   ]
 }
