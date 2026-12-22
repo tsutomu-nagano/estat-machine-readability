@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T00:00:45+09:00",
+  "updated_at": "2026-12-23T00:47:52+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
   "target_total_excluding_rep": 946916,
-  "attempted_total": 156414,
+  "attempted_total": 156912,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 119,
     "http_404": 3,
-    "succeeded": 156267,
+    "succeeded": 156765,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2433,6 +2433,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000105.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 14944,
+      "encoded_bytes": 20191,
+      "sha256": "54df390d50272f0a3f8d1a23e9da8bc30b4dfc664f325af747f1f0130f70635f"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -3573,6 +3582,15 @@
       "parquet_bytes": 49825,
       "encoded_bytes": 67311,
       "sha256": "df150dc6ede2ee41d72b3c7a4ee9e579fdbda168f5d5daf2d9d8f624f7ccf758"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000008.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 45892,
+      "encoded_bytes": 61998,
+      "sha256": "7f568763eaba2c10d4726ae50da4522070a447d2b6f991666e2aff6b8b5c1ccd"
     },
     {
       "kind": "rule_results",
@@ -6615,6 +6633,15 @@
       "parquet_bytes": 128112,
       "encoded_bytes": 173064,
       "sha256": "a19601a683ab762bc4d742b465cf722057b585c5f4fe0de9d581901de1214f40"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200523",
+      "path": "data/rule_results/statcode=00200523/part-000008.parquet.b64",
+      "rows": 13832,
+      "parquet_bytes": 108840,
+      "encoded_bytes": 147030,
+      "sha256": "c2d84534394738c2c794f5a0876119398bad84d39f9d6272c4026683d39bece7"
     }
   ]
 }
