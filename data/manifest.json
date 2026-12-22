@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T20:54:02+09:00",
+  "updated_at": "2026-12-22T21:22:25+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
   "target_total_excluding_rep": 946916,
-  "attempted_total": 151923,
+  "attempted_total": 152420,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 115,
     "http_404": 3,
-    "succeeded": 151780,
+    "succeeded": 152277,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2397,6 +2397,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000102.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 15244,
+      "encoded_bytes": 20596,
+      "sha256": "1ce4a1631e94b917b5198fa319b040426680101ba5213af87290b05eaa48886b"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -3447,6 +3456,15 @@
       "parquet_bytes": 56024,
       "encoded_bytes": 75683,
       "sha256": "ac1354d90ec5f069ff74ede80f02c9c87db66e4b26f44d8a1df0ed6b1b265060"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000118.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 55747,
+      "encoded_bytes": 75311,
+      "sha256": "496ea01d172f44b8943429763c4297f00b6ea2ba64bff446cd06ace091691f5a"
     },
     {
       "kind": "rule_results",
@@ -6390,6 +6408,15 @@
       "parquet_bytes": 199916,
       "encoded_bytes": 270064,
       "sha256": "510e95ed4c93de5fe486fc3dab77585234003707850fc413b2f88d6b25af594b"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000118.parquet.b64",
+      "rows": 13916,
+      "parquet_bytes": 154603,
+      "encoded_bytes": 208853,
+      "sha256": "387ef3e8b615a3890d33bb26f53d586fed4f0719421a39cada749d8a4627f390"
     }
   ]
 }
