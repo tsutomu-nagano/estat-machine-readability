@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T15:12:47+09:00",
+  "updated_at": "2026-12-22T15:29:40+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
   "target_total_excluding_rep": 946916,
-  "attempted_total": 144435,
+  "attempted_total": 144935,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 115,
     "http_404": 3,
-    "succeeded": 144292,
+    "succeeded": 144792,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3287,6 +3287,15 @@
       "sha256": "a22006a7e1337b805a808c190b449c469f682576e0e19a3dc6069a5a73e5eddb"
     },
     {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000103.parquet.b64",
+      "rows": 500,
+      "parquet_bytes": 51674,
+      "encoded_bytes": 69807,
+      "sha256": "796390778f65bcd9058bc474d9ec1a779c08c4682e18bb076309754bd2ea50a6"
+    },
+    {
       "kind": "rule_results",
       "statcode": "00000002",
       "path": "data/rule_results/statcode=00000002/part-000001.parquet.b64",
@@ -6093,6 +6102,15 @@
       "parquet_bytes": 222769,
       "encoded_bytes": 300937,
       "sha256": "d162382af33ff6703a4491c6b1e67a42b54dd5d7ac9c3e57fd4fd183cb64f773"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000103.parquet.b64",
+      "rows": 14000,
+      "parquet_bytes": 205076,
+      "encoded_bytes": 277034,
+      "sha256": "df30a30a0086326ae9451d11a3241e4659b5c353b23b1460586afdcbf2c0f0bd"
     }
   ]
 }
