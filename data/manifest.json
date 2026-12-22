@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T16:03:30+09:00",
+  "updated_at": "2026-12-22T16:20:33+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-22",
   "target_total": 1015398,
   "target_total_excluding_rep": 946916,
-  "attempted_total": 145935,
+  "attempted_total": 146434,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 115,
     "http_404": 3,
-    "succeeded": 145792,
+    "succeeded": 146291,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -2370,6 +2370,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000099.parquet.b64",
+      "rows": 1,
+      "parquet_bytes": 15627,
+      "encoded_bytes": 21111,
+      "sha256": "541ea4e0853969f3832b0746887ecfe56f3f8b35fed2de147ec670b06e9f584c"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -3312,6 +3321,15 @@
       "parquet_bytes": 52160,
       "encoded_bytes": 70464,
       "sha256": "609482f12732c2527ae88b7c8ea74d179c3ad9d7f729dea844674035b45d35fb"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000106.parquet.b64",
+      "rows": 499,
+      "parquet_bytes": 52023,
+      "encoded_bytes": 70277,
+      "sha256": "beee6d57519dd1e20f9d0ee7b49906b770e01fe79b42ea4540ca52e45db8b7da"
     },
     {
       "kind": "rule_results",
@@ -6147,6 +6165,15 @@
       "parquet_bytes": 202522,
       "encoded_bytes": 273586,
       "sha256": "eae5e3b98df4d9706b46e36e98c375398c91c4725687e6a23068c978ac131e97"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200522",
+      "path": "data/rule_results/statcode=00200522/part-000106.parquet.b64",
+      "rows": 13972,
+      "parquet_bytes": 198698,
+      "encoded_bytes": 268418,
+      "sha256": "d5b9bdafcc292e68452aad8a51aa0baf25d68ab60bb529660817506c0b140848"
     }
   ]
 }
