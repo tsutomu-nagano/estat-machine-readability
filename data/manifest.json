@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T03:09:17+09:00",
+  "updated_at": "2026-12-24T03:26:23+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-23",
   "target_total": 1015466,
   "target_total_excluding_rep": 946962,
-  "attempted_total": 192531,
+  "attempted_total": 193027,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 124,
     "http_404": 25,
-    "succeeded": 192357,
+    "succeeded": 192853,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3720,6 +3720,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000019.parquet.b64",
+      "rows": 4,
+      "parquet_bytes": 15263,
+      "encoded_bytes": 20620,
+      "sha256": "3cc3aac3e2faea07872be5a17b8a5d67d4007d00fb1c24bbe1e8f68a04032482"
+    },
+    {
+      "kind": "files",
       "statcode": "00200524",
       "path": "data/files/statcode=00200524/part-000001.parquet.b64",
       "rows": 272,
@@ -4329,6 +4338,15 @@
       "parquet_bytes": 41837,
       "encoded_bytes": 56518,
       "sha256": "0264e62389f3e1df0e5e07a7593a72dcafa0cafb777f649e5deed2e07f647854"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000065.parquet.b64",
+      "rows": 496,
+      "parquet_bytes": 41484,
+      "encoded_bytes": 56040,
+      "sha256": "95fdf901760939bf1358f6157b2d0f50160e82c086b24578d1c2af452b36a205"
     },
     {
       "kind": "rule_results",
@@ -8091,6 +8109,15 @@
       "parquet_bytes": 43249,
       "encoded_bytes": 58427,
       "sha256": "2e7c62d545c7ce6f5de489f386a8b74297af9e721a12cd20f76d8883ca41ed59"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200531",
+      "path": "data/rule_results/statcode=00200531/part-000065.parquet.b64",
+      "rows": 13888,
+      "parquet_bytes": 54925,
+      "encoded_bytes": 74200,
+      "sha256": "2f1e0e1d9ae4e2d89c33895a993e22c536245720a34c35196b6efb3f42989c77"
     }
   ]
 }
