@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T21:18:16+09:00",
+  "updated_at": "2026-12-23T22:05:18+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-23",
   "target_total": 1015466,
   "target_total_excluding_rep": 946962,
-  "attempted_total": 184538,
+  "attempted_total": 185036,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 127,
     "http_404": 22,
-    "succeeded": 184364,
+    "succeeded": 184862,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3549,6 +3549,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000123.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 15155,
+      "encoded_bytes": 20474,
+      "sha256": "943785490934f3aef557c2635bfa0b5a38f2706bdb0cde20d9daf392607074fa"
+    },
+    {
+      "kind": "files",
       "statcode": "00200523",
       "path": "data/files/statcode=00200523/part-000001.parquet.b64",
       "rows": 286,
@@ -4149,6 +4158,15 @@
       "parquet_bytes": 42650,
       "encoded_bytes": 57617,
       "sha256": "de2f4a320b5ed9b735d47185650162c5dea78b86b6902d9c406ca981355f3925"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000049.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 44339,
+      "encoded_bytes": 59898,
+      "sha256": "6abf0240ed442e1ed5f7fbd4aebf6adefa3945ba2dc1cb2413c7a881ec912330"
     },
     {
       "kind": "rule_results",
@@ -7758,6 +7776,15 @@
       "parquet_bytes": 70840,
       "encoded_bytes": 95699,
       "sha256": "1872ed736e72d124fe1377826684e283aed290bd8e25bcef8ea2363aef9dd3c7"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200531",
+      "path": "data/rule_results/statcode=00200531/part-000049.parquet.b64",
+      "rows": 13944,
+      "parquet_bytes": 120091,
+      "encoded_bytes": 162231,
+      "sha256": "6ac4d4b54c72a3b89c80a6c088139d40d3d1961fa06702b174585414021f7985"
     }
   ]
 }
