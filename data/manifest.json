@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T00:06:50+09:00",
+  "updated_at": "2026-12-24T00:27:07+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-23",
   "target_total": 1015466,
   "target_total_excluding_rep": 946962,
-  "attempted_total": 188535,
+  "attempted_total": 189034,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 127,
-    "http_404": 22,
-    "succeeded": 188361,
+    "http_404": 25,
+    "succeeded": 188857,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3702,6 +3702,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000017.parquet.b64",
+      "rows": 1,
+      "parquet_bytes": 14475,
+      "encoded_bytes": 19554,
+      "sha256": "ae646b44c7df9733f558703680a0626e28f9bbd0895985e03e2a15cacda0111f"
+    },
+    {
+      "kind": "files",
       "statcode": "00200524",
       "path": "data/files/statcode=00200524/part-000001.parquet.b64",
       "rows": 272,
@@ -4239,6 +4248,15 @@
       "parquet_bytes": 42986,
       "encoded_bytes": 58071,
       "sha256": "60ad7d365e500ded0fc876705238a459e82c584799e3bb10d4405e42e4f8f217"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000057.parquet.b64",
+      "rows": 499,
+      "parquet_bytes": 47177,
+      "encoded_bytes": 63732,
+      "sha256": "43af8c61a84c01a4ea4df50005ff277dbc7f1dc1d1ae0dc7a03721991a3a0617"
     },
     {
       "kind": "rule_results",
@@ -7920,6 +7938,15 @@
       "parquet_bytes": 104834,
       "encoded_bytes": 141620,
       "sha256": "a4fb335b2d7516c4b3e0ac9d27b0a8601c6ad099d8d43dbb33bef0644fbe7069"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200531",
+      "path": "data/rule_results/statcode=00200531/part-000057.parquet.b64",
+      "rows": 13888,
+      "parquet_bytes": 93428,
+      "encoded_bytes": 126212,
+      "sha256": "acd9cdcf23a9d0b7cce25f4eab7fddefa00737833409576d8a4b9971c81dccd0"
     }
   ]
 }
