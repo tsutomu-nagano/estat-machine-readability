@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T23:14:58+09:00",
+  "updated_at": "2026-12-23T23:32:33+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-23",
   "target_total": 1015466,
   "target_total_excluding_rep": 946962,
-  "attempted_total": 187036,
+  "attempted_total": 187535,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 127,
     "http_404": 22,
-    "succeeded": 186862,
+    "succeeded": 187361,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3693,6 +3693,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000016.parquet.b64",
+      "rows": 1,
+      "parquet_bytes": 15581,
+      "encoded_bytes": 21050,
+      "sha256": "409ba8a7d2429aa439611dbf2d1c9972373cb47fbc2dae177d227ab54c1ccc4b"
+    },
+    {
+      "kind": "files",
       "statcode": "00200524",
       "path": "data/files/statcode=00200524/part-000001.parquet.b64",
       "rows": 272,
@@ -4203,6 +4212,15 @@
       "parquet_bytes": 43358,
       "encoded_bytes": 58573,
       "sha256": "1a048145a9568ff320a55193aff79daadc6bf0ee39f85f5dfec3328f36f2e7d3"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000054.parquet.b64",
+      "rows": 499,
+      "parquet_bytes": 43662,
+      "encoded_bytes": 58982,
+      "sha256": "383655e5ee22233220922eca5f0b69452fe7a9f2e4177ce7e099e9834be6614c"
     },
     {
       "kind": "rule_results",
@@ -7857,6 +7875,15 @@
       "parquet_bytes": 69098,
       "encoded_bytes": 93345,
       "sha256": "b1b8dcc3d354f5978a1d62e9dd357ad90baada9d0b9e7db5f88fe3bc13676be0"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200531",
+      "path": "data/rule_results/statcode=00200531/part-000054.parquet.b64",
+      "rows": 13972,
+      "parquet_bytes": 88551,
+      "encoded_bytes": 119622,
+      "sha256": "ce54c2db7c3f898f3ee3f9420dfbe5ed46f45f967c2546b7d77561845d15045d"
     }
   ]
 }
