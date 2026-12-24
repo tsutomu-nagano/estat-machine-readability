@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25T03:52:19+09:00",
+  "updated_at": "2026-12-25T04:13:57+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-24",
   "target_total": 1015675,
   "target_total_excluding_rep": 947090,
-  "attempted_total": 226516,
+  "attempted_total": 227014,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 146,
     "http_404": 35,
-    "succeeded": 226310,
+    "succeeded": 226808,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3783,6 +3783,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000024.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 15427,
+      "encoded_bytes": 20843,
+      "sha256": "a83727badc26dc6c23ae60a0427c4a117fbf78e3c3418196583699594357a5ad"
+    },
+    {
+      "kind": "files",
       "statcode": "00200524",
       "path": "data/files/statcode=00200524/part-000001.parquet.b64",
       "rows": 272,
@@ -5013,6 +5022,15 @@
       "parquet_bytes": 44103,
       "encoded_bytes": 59578,
       "sha256": "3e23544648fa87a7128c5b2c00bdb0e2f0e3dc645c508369399c17c6b3e8953c"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200532",
+      "path": "data/files/statcode=00200532/part-000008.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 43695,
+      "encoded_bytes": 59027,
+      "sha256": "db7dadf1e9ba4707fa6c7ab1b5ba92604ab6899069ffea8aabd891895934b1e0"
     },
     {
       "kind": "rule_results",
@@ -9405,6 +9423,15 @@
       "parquet_bytes": 98863,
       "encoded_bytes": 133555,
       "sha256": "5bef53a2de44c5b45f4e7fb4643acdc546e4b16fe6e90bd08e15507e911c9346"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200532",
+      "path": "data/rule_results/statcode=00200532/part-000008.parquet.b64",
+      "rows": 13944,
+      "parquet_bytes": 102355,
+      "encoded_bytes": 138272,
+      "sha256": "65c1046ccfc7d1fa936073f6c051776572532264a9087898b9c39993332a2a2b"
     }
   ]
 }
