@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T22:04:49+09:00",
+  "updated_at": "2026-12-24T22:21:44+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-24",
   "target_total": 1015675,
   "target_total_excluding_rep": 947090,
-  "attempted_total": 218024,
+  "attempted_total": 218522,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 146,
     "http_404": 30,
-    "succeeded": 217823,
+    "succeeded": 218321,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3567,6 +3567,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200522",
+      "path": "data/files/statcode=00200522/part-000124.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 15158,
+      "encoded_bytes": 20478,
+      "sha256": "52ae56d35fe0cc878d8e1318a266f7b9ea9a6ea367951ef775f0ef0ffa1540cf"
+    },
+    {
+      "kind": "files",
       "statcode": "00200523",
       "path": "data/files/statcode=00200523/part-000001.parquet.b64",
       "rows": 286,
@@ -4815,6 +4824,15 @@
       "parquet_bytes": 40011,
       "encoded_bytes": 54050,
       "sha256": "5ba962d71e6cc116ec11ba95f26677f2f63d7e85be8c6c54e8c7313043fb8524"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000116.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 41853,
+      "encoded_bytes": 56539,
+      "sha256": "9217258d0391088c44f97fd95b28329eaa5ac5e4175be00554b006ec075ec7fe"
     },
     {
       "kind": "rule_results",
@@ -9045,6 +9063,15 @@
       "parquet_bytes": 34823,
       "encoded_bytes": 47043,
       "sha256": "f88d3b8a760b04889c920dc6e8c7e48c35d6ae80c0e18c9ba9681347936687d2"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200531",
+      "path": "data/rule_results/statcode=00200531/part-000116.parquet.b64",
+      "rows": 13944,
+      "parquet_bytes": 54323,
+      "encoded_bytes": 73386,
+      "sha256": "b50a4a96b26de26a05f320019ee3d4177e228086a9616718ec33fae2347f2fc9"
     }
   ]
 }
