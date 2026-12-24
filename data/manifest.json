@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25T07:25:31+09:00",
+  "updated_at": "2026-12-25T08:31:57+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-24",
   "target_total": 1015675,
   "target_total_excluding_rep": 947090,
-  "attempted_total": 232513,
+  "attempted_total": 233010,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 145,
     "http_404": 35,
-    "succeeded": 232308,
+    "succeeded": 232805,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -4971,6 +4971,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000128.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 14938,
+      "encoded_bytes": 20183,
+      "sha256": "ff441470b27dd29bba24048a3ddd59eaffe4fd677621c8762c564dccb83d3e32"
+    },
+    {
+      "kind": "files",
       "statcode": "00200532",
       "path": "data/files/statcode=00200532/part-000001.parquet.b64",
       "rows": 226,
@@ -5139,6 +5148,15 @@
       "parquet_bytes": 43508,
       "encoded_bytes": 58776,
       "sha256": "c88df89b2b82e0e95bbd344f29697810e4b8a9a21865df568d5878b76123889a"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200532",
+      "path": "data/files/statcode=00200532/part-000020.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 48883,
+      "encoded_bytes": 66038,
+      "sha256": "6c78c145e1b3be581a16937fd3c95f3d3d4db7261639fc4b39c6e61fd6e64223"
     },
     {
       "kind": "rule_results",
@@ -9648,6 +9666,15 @@
       "parquet_bytes": 74333,
       "encoded_bytes": 100417,
       "sha256": "fe9b05c89ba2f8e7b526e3112f4ad71b0385cd3389b4f58f55b7a9f16be3f01f"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200532",
+      "path": "data/rule_results/statcode=00200532/part-000020.parquet.b64",
+      "rows": 13916,
+      "parquet_bytes": 128949,
+      "encoded_bytes": 174195,
+      "sha256": "1704711d3f53b3ff6b72494bd206a63034069d99647d045fd0a77f4405ee346e"
     }
   ]
 }
