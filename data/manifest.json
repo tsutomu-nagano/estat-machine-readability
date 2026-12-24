@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T23:15:19+09:00",
+  "updated_at": "2026-12-24T23:32:11+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-24",
   "target_total": 1015675,
   "target_total_excluding_rep": 947090,
-  "attempted_total": 220022,
+  "attempted_total": 220521,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 146,
     "http_404": 33,
-    "succeeded": 219818,
+    "succeeded": 220317,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -3756,6 +3756,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000021.parquet.b64",
+      "rows": 1,
+      "parquet_bytes": 15581,
+      "encoded_bytes": 21050,
+      "sha256": "1b1a6f422a43a27af53fde9011e1d2fb26d0b33b2fa130e314e40449c7b5268e"
+    },
+    {
+      "kind": "files",
       "statcode": "00200524",
       "path": "data/files/statcode=00200524/part-000001.parquet.b64",
       "rows": 272,
@@ -4860,6 +4869,15 @@
       "parquet_bytes": 45579,
       "encoded_bytes": 61572,
       "sha256": "2bd18d0dfdd24bfdf599dde7b2efb18aadc073f6b7573a25f7cab865413977c1"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000120.parquet.b64",
+      "rows": 499,
+      "parquet_bytes": 46184,
+      "encoded_bytes": 62391,
+      "sha256": "d5528a1d0d6356e5e9a1f9da59c50a8fe2e44f2e12d933b8902bc6c5b940e5a8"
     },
     {
       "kind": "rule_results",
@@ -9126,6 +9144,15 @@
       "parquet_bytes": 77291,
       "encoded_bytes": 104412,
       "sha256": "05d41bf22a20d6276ab7873c3af7d98dac1b2f1facf9f6ae0a95d8e8f8f87359"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200531",
+      "path": "data/rule_results/statcode=00200531/part-000120.parquet.b64",
+      "rows": 13972,
+      "parquet_bytes": 127511,
+      "encoded_bytes": 172254,
+      "sha256": "5313e52d4a25c9d7680607bb63a9e29855a96e34427609812954d679da71b6b5"
     }
   ]
 }
