@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25T10:35:07+09:00",
+  "updated_at": "2026-12-25T10:52:35+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-24",
   "target_total": 1015675,
   "target_total_excluding_rep": 947090,
-  "attempted_total": 236508,
+  "attempted_total": 237002,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 145,
     "http_404": 35,
-    "succeeded": 236303,
+    "succeeded": 236797,
     "too_large": 25
   },
   "harunobu_mode": "thorough",
@@ -4989,6 +4989,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000130.parquet.b64",
+      "rows": 6,
+      "parquet_bytes": 16565,
+      "encoded_bytes": 22379,
+      "sha256": "c7b8db6d93bd68b8eb8cac3c615b937170173b0c7d8aeb843f94b47edf96d44c"
+    },
+    {
+      "kind": "files",
       "statcode": "00200532",
       "path": "data/files/statcode=00200532/part-000001.parquet.b64",
       "rows": 226,
@@ -5229,6 +5238,15 @@
       "parquet_bytes": 43817,
       "encoded_bytes": 59193,
       "sha256": "a16169a15153457799f86201734c0b96a2a01e0e0c269a419af7cef98075240f"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200532",
+      "path": "data/files/statcode=00200532/part-000028.parquet.b64",
+      "rows": 494,
+      "parquet_bytes": 43274,
+      "encoded_bytes": 58460,
+      "sha256": "92838eb4864bf4c050add480b3132ddd66bc827e3c087dc5425cccdf5e1ecf0b"
     },
     {
       "kind": "rule_results",
@@ -9810,6 +9828,15 @@
       "parquet_bytes": 83567,
       "encoded_bytes": 112891,
       "sha256": "878b17b1f0e60a0d28bfe50af9441316c81b9ccaaf55930a12c63fd5f45777b1"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200532",
+      "path": "data/rule_results/statcode=00200532/part-000028.parquet.b64",
+      "rows": 13832,
+      "parquet_bytes": 85096,
+      "encoded_bytes": 114957,
+      "sha256": "bf376d77ea9b6996da589d7e137a86f324f6d6fb19f79ffafe8df701cf2c12c5"
     }
   ]
 }
