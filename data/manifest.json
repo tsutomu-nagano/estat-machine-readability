@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T11:59:21+09:00",
+  "updated_at": "2026-12-26T12:16:38+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-26",
   "target_total": 1017066,
   "target_total_excluding_rep": 948158,
-  "attempted_total": 259357,
+  "attempted_total": 259854,
   "archived_attempted_total": 195,
   "status_counts": {
     "failed": 161,
     "http_404": 35,
-    "succeeded": 259113,
+    "succeeded": 259610,
     "too_large": 48
   },
   "harunobu_mode": "thorough",
@@ -5178,6 +5178,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200531",
+      "path": "data/files/statcode=00200531/part-000138.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 16281,
+      "encoded_bytes": 21994,
+      "sha256": "5f1c18d4123cabc0ff6eb245d997b5b9b63ec1092c369f9a4659e65a8299b7ed"
+    },
+    {
+      "kind": "files",
       "statcode": "00200532",
       "path": "data/files/statcode=00200532/part-000001.parquet.b64",
       "rows": 226,
@@ -5886,6 +5895,15 @@
       "parquet_bytes": 44989,
       "encoded_bytes": 60778,
       "sha256": "c495d93e6b880650c09f3025205d24c8b130c948a147bdc8afe9db53e19284b2"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200544",
+      "path": "data/files/statcode=00200544/part-000004.parquet.b64",
+      "rows": 497,
+      "parquet_bytes": 45484,
+      "encoded_bytes": 61446,
+      "sha256": "bd92be5892cf24ffcf06fc4fc516a404466650fc667b1552536eb5b38ee42ac7"
     },
     {
       "kind": "rule_results",
@@ -11061,6 +11079,15 @@
       "parquet_bytes": 60379,
       "encoded_bytes": 81568,
       "sha256": "61b15cb92e313565e7836d9e2d61d955324560b08443b5ccecddfb89c73f25a3"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200544",
+      "path": "data/rule_results/statcode=00200544/part-000004.parquet.b64",
+      "rows": 13916,
+      "parquet_bytes": 58550,
+      "encoded_bytes": 79096,
+      "sha256": "382311fb4aff007edad2fc26a0fc75c1157c073912b37243e4b00803ba0916ec"
     }
   ]
 }
