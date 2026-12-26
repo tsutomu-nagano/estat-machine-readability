@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T04:36:19+09:00",
+  "updated_at": "2026-12-27T05:36:14+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-26",
   "target_total": 1017066,
   "target_total_excluding_rep": 948158,
-  "attempted_total": 264883,
+  "attempted_total": 265379,
   "archived_attempted_total": 195,
   "status_counts": {
-    "failed": 175,
+    "failed": 180,
     "http_404": 35,
-    "succeeded": 264514,
-    "too_large": 159
+    "succeeded": 265003,
+    "too_large": 161
   },
   "harunobu_mode": "thorough",
   "ai_disabled": true,
@@ -5772,6 +5772,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200533",
+      "path": "data/files/statcode=00200533/part-000033.parquet.b64",
+      "rows": 4,
+      "parquet_bytes": 15237,
+      "encoded_bytes": 20584,
+      "sha256": "1b450eacf1ae257d9dc8c2ccdd312ed45e763850f0a5043b7d73369da8e6ab60"
+    },
+    {
+      "kind": "files",
       "statcode": "00200534",
       "path": "data/files/statcode=00200534/part-000001.parquet.b64",
       "rows": 96,
@@ -6048,6 +6057,15 @@
       "parquet_bytes": 50591,
       "encoded_bytes": 68344,
       "sha256": "5af2bec9a6db50a2886569bd1dd59ea65d13c1b26e9e4d736e1c236c70cf2220"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200551",
+      "path": "data/files/statcode=00200551/part-000013.parquet.b64",
+      "rows": 496,
+      "parquet_bytes": 49053,
+      "encoded_bytes": 66265,
+      "sha256": "d2d2da978a2add8e9856f047727ddc84c51d2bccdaaaa931fac2cfd151bb11bc"
     },
     {
       "kind": "rule_results",
@@ -11367,6 +11385,15 @@
       "parquet_bytes": 75347,
       "encoded_bytes": 101786,
       "sha256": "fa4da0eb49cda601cf7f87af9574a82c2704a3d28c5175b92a1344425bf78ed1"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200551",
+      "path": "data/rule_results/statcode=00200551/part-000013.parquet.b64",
+      "rows": 13692,
+      "parquet_bytes": 131649,
+      "encoded_bytes": 177842,
+      "sha256": "b24d9122b107f271bf4f019ea6835d3c7836bf4aa0a882ff604ae8e0678c3dd6"
     }
   ]
 }
