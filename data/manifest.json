@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T02:21:28+09:00",
+  "updated_at": "2026-12-28T04:35:22+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-27",
   "target_total": 1018179,
   "target_total_excluding_rep": 949268,
-  "attempted_total": 272840,
+  "attempted_total": 273339,
   "archived_attempted_total": 242,
   "status_counts": {
-    "failed": 606,
+    "failed": 644,
     "http_404": 35,
-    "succeeded": 272038,
+    "succeeded": 272499,
     "too_large": 161
   },
   "harunobu_mode": "thorough",
@@ -6312,6 +6312,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200551",
+      "path": "data/files/statcode=00200551/part-000029.parquet.b64",
+      "rows": 1,
+      "parquet_bytes": 15401,
+      "encoded_bytes": 20807,
+      "sha256": "9448ac2195376f9672cf57d97bcc14b8d1d3ffdfc115478ef02f6e6d922f38b8"
+    },
+    {
+      "kind": "files",
       "statcode": "00200552",
       "path": "data/files/statcode=00200552/part-000001.parquet.b64",
       "rows": 358,
@@ -6327,6 +6336,15 @@
       "parquet_bytes": 51740,
       "encoded_bytes": 69896,
       "sha256": "1490393d689ec4d874a9e8a41f06ef534dbab77ffe1312b39cb92204b91c09af"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200552",
+      "path": "data/files/statcode=00200552/part-000003.parquet.b64",
+      "rows": 499,
+      "parquet_bytes": 52820,
+      "encoded_bytes": 71355,
+      "sha256": "3b0de759e84b626fb364844565c52fea9f19866b45c5dc7d3cc628a5dcfec180"
     },
     {
       "kind": "rule_results",
@@ -11862,6 +11880,15 @@
       "parquet_bytes": 81228,
       "encoded_bytes": 109730,
       "sha256": "fed2cf73e63e0f0c02d281a4bf6b83be1abb54f829144d57d2a02cb697adda41"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200552",
+      "path": "data/rule_results/statcode=00200552/part-000003.parquet.b64",
+      "rows": 12908,
+      "parquet_bytes": 82980,
+      "encoded_bytes": 112096,
+      "sha256": "30863bb16ede53aa90a0b82c9ba3320dac9a976620e7e012b9681cad51047197"
     }
   ]
 }
