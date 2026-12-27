@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T09:00:23+09:00",
+  "updated_at": "2026-12-27T09:21:32+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-27",
   "target_total": 1018179,
   "target_total_excluding_rep": 949268,
-  "attempted_total": 266825,
+  "attempted_total": 267323,
   "archived_attempted_total": 242,
   "status_counts": {
     "failed": 184,
     "http_404": 35,
-    "succeeded": 266445,
+    "succeeded": 266943,
     "too_large": 161
   },
   "harunobu_mode": "thorough",
@@ -2604,6 +2604,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200521",
+      "path": "data/files/statcode=00200521/part-000109.parquet.b64",
+      "rows": 2,
+      "parquet_bytes": 14795,
+      "encoded_bytes": 19988,
+      "sha256": "0b65e449d4b261d9eb0aad1cf21f601e720dfc9923e350dfd6bd5aa25302e1d2"
+    },
+    {
+      "kind": "files",
       "statcode": "00200522",
       "path": "data/files/statcode=00200522/part-000001.parquet.b64",
       "rows": 302,
@@ -3951,6 +3960,15 @@
       "parquet_bytes": 45553,
       "encoded_bytes": 61540,
       "sha256": "b242ef6508ff27828a0837b8d6ee3268595d2daf8d19ef9c13002662e1e19ad9"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000027.parquet.b64",
+      "rows": 498,
+      "parquet_bytes": 45924,
+      "encoded_bytes": 62038,
+      "sha256": "83cf6895a07fe1633eea9a7341014c7f2533baa1c781a632c73e4de6fd8b5387"
     },
     {
       "kind": "files",
@@ -9450,6 +9468,15 @@
       "parquet_bytes": 136271,
       "encoded_bytes": 184087,
       "sha256": "17a7a9057cedda207c7860a86fb4a77d40cc6a548e873d47e03c64a5816acdd3"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200523",
+      "path": "data/rule_results/statcode=00200523/part-000019.parquet.b64",
+      "rows": 13944,
+      "parquet_bytes": 101070,
+      "encoded_bytes": 136534,
+      "sha256": "4ed9647254f22f82f70204269a5eea259e458ef5ec56599d91d92492059aebf8"
     },
     {
       "kind": "rule_results",
