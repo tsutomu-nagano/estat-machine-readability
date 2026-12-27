@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T09:21:32+09:00",
+  "updated_at": "2026-12-27T10:55:03+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2026-12-27",
   "target_total": 1018179,
   "target_total_excluding_rep": 949268,
-  "attempted_total": 267323,
+  "attempted_total": 267820,
   "archived_attempted_total": 242,
   "status_counts": {
-    "failed": 184,
+    "failed": 238,
     "http_404": 35,
-    "succeeded": 266943,
+    "succeeded": 267386,
     "too_large": 161
   },
   "harunobu_mode": "thorough",
@@ -3972,6 +3972,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200523",
+      "path": "data/files/statcode=00200523/part-000028.parquet.b64",
+      "rows": 116,
+      "parquet_bytes": 23655,
+      "encoded_bytes": 31955,
+      "sha256": "a6f79945598dae071cf119d3a883cc1ff6eb6c0a608f833178202763715321c2"
+    },
+    {
+      "kind": "files",
       "statcode": "00200524",
       "path": "data/files/statcode=00200524/part-000001.parquet.b64",
       "rows": 272,
@@ -5862,6 +5871,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200533",
+      "path": "data/files/statcode=00200533/part-000036.parquet.b64",
+      "rows": 3,
+      "parquet_bytes": 15354,
+      "encoded_bytes": 20742,
+      "sha256": "8fe8ce5184c627b33bcde7962fafce3a1a67a2ad2a3329fd50e6e6b06b80e804"
+    },
+    {
+      "kind": "files",
       "statcode": "00200534",
       "path": "data/files/statcode=00200534/part-000001.parquet.b64",
       "rows": 96,
@@ -6033,6 +6051,15 @@
     },
     {
       "kind": "files",
+      "statcode": "00200546",
+      "path": "data/files/statcode=00200546/part-000002.parquet.b64",
+      "rows": 40,
+      "parquet_bytes": 16720,
+      "encoded_bytes": 22590,
+      "sha256": "3b4e6715347df833cde6573baf0f445df0646bb808f8ad904e38db0075ff2bdf"
+    },
+    {
+      "kind": "files",
       "statcode": "00200551",
       "path": "data/files/statcode=00200551/part-000001.parquet.b64",
       "rows": 3,
@@ -6165,6 +6192,15 @@
       "parquet_bytes": 48669,
       "encoded_bytes": 65746,
       "sha256": "55328cf2c82325e931f75bd7255f7747dc0606140a5dc44e788e8b8b228bf0f1"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200551",
+      "path": "data/files/statcode=00200551/part-000016.parquet.b64",
+      "rows": 341,
+      "parquet_bytes": 41270,
+      "encoded_bytes": 55753,
+      "sha256": "c68452f02dfd102744f1db9ed6082d512fd7d7bacc652d7bec2e5b0eb8ee6842"
     },
     {
       "kind": "rule_results",
@@ -9480,6 +9516,15 @@
     },
     {
       "kind": "rule_results",
+      "statcode": "00200523",
+      "path": "data/rule_results/statcode=00200523/part-000020.parquet.b64",
+      "rows": 3248,
+      "parquet_bytes": 43472,
+      "encoded_bytes": 58727,
+      "sha256": "f7de2169a345c2e0012a83a7020b2909f79875e113c8743734e01a4d76e4fb09"
+    },
+    {
+      "kind": "rule_results",
       "statcode": "00200524",
       "path": "data/rule_results/statcode=00200524/part-000001.parquet.b64",
       "rows": 7616,
@@ -11415,6 +11460,15 @@
     },
     {
       "kind": "rule_results",
+      "statcode": "00200546",
+      "path": "data/rule_results/statcode=00200546/part-000002.parquet.b64",
+      "rows": 1120,
+      "parquet_bytes": 12284,
+      "encoded_bytes": 16596,
+      "sha256": "40e92ad3e4b60260c29bed1d12f3bf12fdb8f70a7cfd2e943530e5a05b5e386f"
+    },
+    {
+      "kind": "rule_results",
       "statcode": "00200551",
       "path": "data/rule_results/statcode=00200551/part-000001.parquet.b64",
       "rows": 84,
@@ -11547,6 +11601,15 @@
       "parquet_bytes": 95416,
       "encoded_bytes": 128898,
       "sha256": "219905212f3fbf131089cfbcc43bef12cfddb5d78e99e4343bba77512c620749"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200551",
+      "path": "data/rule_results/statcode=00200551/part-000016.parquet.b64",
+      "rows": 8036,
+      "parquet_bytes": 76577,
+      "encoded_bytes": 103448,
+      "sha256": "d3ff64fc4ed81ff2b3a8726cffe6bd52c204041e465c15bb2bb6f6bf557b6a79"
     }
   ]
 }
