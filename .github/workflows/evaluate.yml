@@ -10,7 +10,7 @@ on:
       limit:
         description: Maximum files in this run
         required: true
-        default: "3000"
+        default: "500"
         type: string
       min_interval:
         description: Minimum seconds between download starts
