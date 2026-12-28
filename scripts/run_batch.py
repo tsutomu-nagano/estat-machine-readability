@@ -279,7 +279,7 @@ def analyze_one(path: str) -> dict:
     try:
         import resource
         limit = 6 * 1024 * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        resource.setrlimit(resource.RLIMIT_DATA, (limit, limit))
     except Exception:
         pass
     import harunobu
@@ -455,6 +455,47 @@ def failure_result(row: dict, exc: Exception, timings: dict, process_started: fl
         row["error"] = f"{type(exc).__name__}: {exc}"[:500]
     timings["total_sec"] = round(time.monotonic() - process_started, 3)
     return row, [], timings
+
+
+LARGE_FILE_BYTES = 15 * 1024 * 1024
+
+
+class AnalysisGate:
+    """Small files run in parallel; a large file runs alone.
+
+    Large files are not skipped or deferred: the downloaded file stays in
+    its temp dir and waits for the gate, so nothing needs to be kept
+    beyond the batch.  A waiting large file blocks new small files so it
+    cannot starve.
+    """
+
+    def __init__(self):
+        self._cond = threading.Condition()
+        self._active = 0
+        self._large_active = False
+        self._large_waiting = 0
+
+    def acquire(self, large: bool):
+        with self._cond:
+            if large:
+                self._large_waiting += 1
+                try:
+                    while self._active > 0 or self._large_active:
+                        self._cond.wait()
+                finally:
+                    self._large_waiting -= 1
+                self._large_active = True
+            else:
+                while self._large_active or self._large_waiting > 0:
+                    self._cond.wait()
+            self._active += 1
+
+    def release(self, large: bool):
+        with self._cond:
+            self._active -= 1
+            if large:
+                self._large_active = False
+            self._cond.notify_all()
 
 
 def finish_resource(row: dict, workdir: Path, target: Path, original_format: str,
@@ -693,6 +734,7 @@ def main() -> int:
     # files are capped to bound disk/memory.
     workers = max(1, args.analyze_workers)
     in_flight_cap = threading.Semaphore(workers + 2)
+    gate = AnalysisGate()
     futures: dict = {}
     with ThreadPoolExecutor(max_workers=workers) as executor:
         for index, resource in enumerate(batch, start=1):
@@ -717,9 +759,12 @@ def main() -> int:
             else:
                 def job(row=row, workdir=workdir, target=target,
                         original_format=original_format, timings=timings, started=started):
+                    large = (row.get("source_size") or 0) >= LARGE_FILE_BYTES
+                    gate.acquire(large)
                     try:
                         return finish_resource(row, workdir, target, original_format, args, timings, started)
                     finally:
+                        gate.release(large)
                         in_flight_cap.release()
                 futures[executor.submit(job)] = (index, started_at)
             for future in [f for f in futures if f.done()]:
