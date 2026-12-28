@@ -10,7 +10,7 @@ on:
       limit:
         description: Maximum files in this run
         required: true
-        default: "500"
+        default: "50"
         type: string
       min_interval:
         description: Minimum seconds between download starts
@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 360
     env:
       HARUNOBU_AI_DISABLED: "1"
-      BATCH_LIMIT: ${{ inputs.limit || '500' }}
+      BATCH_LIMIT: ${{ inputs.limit || '50' }}
       MIN_INTERVAL: ${{ inputs.min_interval || '2' }}
     steps:
       - name: Check out results repository
