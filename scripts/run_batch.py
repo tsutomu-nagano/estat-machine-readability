@@ -278,7 +278,7 @@ def analyze_one(path: str) -> dict:
     # 解析プロセス自身に上限を付ける。超えたファイルは失敗として記録される。
     try:
         import resource
-        limit = 6 * 1024 * 1024 * 1024
+        limit = int(os.environ.get("HARUNOBU_MEMORY_GB", "6")) * 1024 * 1024 * 1024
         resource.setrlimit(resource.RLIMIT_DATA, (limit, limit))
     except Exception:
         pass
@@ -345,8 +345,11 @@ def analyze_one(path: str) -> dict:
     }
 
 
-def run_analyze_subprocess(path: Path, timeout: float) -> dict:
-    env = dict(os.environ, HARUNOBU_AI_DISABLED="1")
+def run_analyze_subprocess(path: Path, timeout: float, large: bool = False) -> dict:
+    # Large files run alone (see AnalysisGate), so they may use most of
+    # the runner's memory; small files keep the tighter cap.
+    env = dict(os.environ, HARUNOBU_AI_DISABLED="1",
+               HARUNOBU_MEMORY_GB="12" if large else "6")
     result = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), "--analyze-one", str(path)],
         capture_output=True, text=True, timeout=timeout, env=env,
@@ -514,7 +517,7 @@ def finish_resource(row: dict, workdir: Path, target: Path, original_format: str
                 row["converter"] = "LibreOffice headless (XLS to XLSX)"
             phase_started = time.monotonic()
             try:
-                analysis = run_analyze_subprocess(target, args.analyze_timeout)
+                analysis = run_analyze_subprocess(target, args.analyze_timeout, large=(row.get("source_size") or 0) >= LARGE_FILE_BYTES)
             finally:
                 timings["analyze_sec"] = round(time.monotonic() - phase_started, 3)
         except Exception as exc:  # per-file failures are recorded, not fatal
