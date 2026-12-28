@@ -282,6 +282,8 @@ def analyze_one(path: str) -> dict:
         resource.setrlimit(resource.RLIMIT_DATA, (limit, limit))
     except Exception:
         pass
+    import threading
+    threading.stack_size(2 * 1024 * 1024)
     import harunobu
     from harunobu.core.scorer import LevelScorer
 
@@ -349,7 +351,7 @@ def run_analyze_subprocess(path: Path, timeout: float, large: bool = False) -> d
     # Large files run alone (see AnalysisGate), so they may use most of
     # the runner's memory; small files keep the tighter cap.
     env = dict(os.environ, HARUNOBU_AI_DISABLED="1",
-               HARUNOBU_MEMORY_GB="12" if large else "6")
+               HARUNOBU_MEMORY_GB="14" if large else "6")
     result = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), "--analyze-one", str(path)],
         capture_output=True, text=True, timeout=timeout, env=env,
