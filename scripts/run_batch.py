@@ -682,6 +682,8 @@ def main() -> int:
                         help="parallel convert/analyze workers; downloads stay sequential")
     parser.add_argument("--changed-out", type=Path)
     parser.add_argument("--analyze-one", metavar="PATH")
+    parser.add_argument("--retry-failed", action="store_true",
+                        help="also reprocess previously failed/timeout files (off by default)")
     parser.add_argument("--aggregate-only", action="store_true",
                         help="regenerate surveys/manifest from existing parts without downloading")
     args = parser.parse_args()
@@ -701,7 +703,7 @@ def main() -> int:
     pending = [
         r for r in resources
         if clean(r.get("@id")) not in existing_by_id
-        or is_retryable(existing_by_id[clean(r.get("@id"))])
+        or (args.retry_failed and is_retryable(existing_by_id[clean(r.get("@id"))]))
     ]
     batch = [] if args.aggregate_only else pending[:args.limit]
     print(json.dumps({
