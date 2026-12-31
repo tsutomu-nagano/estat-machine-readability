@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +49,45 @@ def latest_rows(parts: list[Path], key_fields: tuple[str, ...]) -> list[dict]:
                 order.append(key)
             rows[key] = row
     return [rows[key] for key in order]
+
+
+def write_latest_rules(parts, archived_ids, out_path):
+    """Consolidate rule parts without holding every row as a Python dict.
+
+    Duplicates (retries) stay within one statcode, so dedup per statcode
+    group and stream each group to the Parquet writer.
+    """
+    groups: dict[str, list[Path]] = collections.defaultdict(list)
+    for part in parts:
+        groups[part.parent.name].append(part)
+    writer = None
+    total = 0
+    try:
+        for name in sorted(groups):
+            tables = [read_b64_parquet(part) for part in groups[name]]
+            table = pa.concat_tables(tables) if len(tables) > 1 else tables[0]
+            resource_ids = table.column("resource_id").to_pylist()
+            rule_ids = table.column("rule_id").to_pylist()
+            last_index: dict[tuple, int] = {}
+            for i, key in enumerate(zip(resource_ids, rule_ids)):
+                last_index[key] = i
+            keep = sorted(
+                i for key, i in last_index.items() if key[0] not in archived_ids
+            )
+            table = table.take(pa.array(keep, type=pa.int64()))
+            order = pc.sort_indices(table, sort_keys=[
+                ("stat_inf_id", "ascending"), ("rule_id", "ascending"),
+            ])
+            table = table.take(order)
+            if writer is None:
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                writer = pq.ParquetWriter(out_path, table.schema, compression="zstd")
+            writer.write_table(table)
+            total += table.num_rows
+    finally:
+        if writer is not None:
+            writer.close()
+    return total
 
 
 def score_summary(rows: list[dict], field: str) -> dict:
@@ -260,10 +300,7 @@ def main() -> None:
     file_schema = read_b64_parquet(file_parts[0]).schema if file_parts else pa.schema([])
     write_parquet(pa.Table.from_pylist(files, schema=file_schema), out_data / "files.parquet")
 
-    rules = [r for r in latest_rows(rule_parts, ("resource_id", "rule_id")) if r.get("resource_id") not in archived_ids]
-    rules.sort(key=lambda r: (r.get("stat_inf_id") or "", r.get("rule_id") or ""))
-    rule_schema = read_b64_parquet(rule_parts[0]).schema if rule_parts else pa.schema([])
-    write_parquet(pa.Table.from_pylist(rules, schema=rule_schema), out_data / "rule_results.parquet")
+    rules_rows = write_latest_rules(rule_parts, archived_ids, out_data / "rule_results.parquet") if rule_parts else 0
 
     index_rows = [
         {
@@ -297,14 +334,14 @@ def main() -> None:
         **source_manifest,
         "site_data": {
             "files_rows": len(files),
-            "rule_results_rows": len(rules),
+            "rule_results_rows": rules_rows,
             "surveys_rows": surveys.num_rows,
         },
     }
     (out_data / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"Built {DIST}: {len(files)} files, {len(rules)} rule results, {surveys.num_rows} surveys")
+    print(f"Built {DIST}: {len(files)} files, {rules_rows} rule results, {surveys.num_rows} surveys")
 
 
 if __name__ == "__main__":
