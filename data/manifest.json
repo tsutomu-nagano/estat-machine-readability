@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T22:10:54+09:00",
+  "updated_at": "2027-01-01T22:33:05+09:00",
   "catalog_source": "tsutomu-nagano/TUNAGU-data resource/org",
   "catalog_snapshot": "2027-01-01",
   "target_total": 1017876,
   "target_total_excluding_rep": 949224,
-  "attempted_total": 379261,
+  "attempted_total": 379761,
   "archived_attempted_total": 263,
   "status_counts": {
-    "failed": 230,
+    "failed": 232,
     "http_404": 36,
-    "succeeded": 378673,
+    "succeeded": 379171,
     "timeout": 99,
     "too_large": 223
   },
@@ -8562,6 +8562,42 @@
       "sha256": "398356445235aaf93253395d9bf270da14b6f69141b295328bd82cdfce022c49"
     },
     {
+      "kind": "files",
+      "statcode": "00200573",
+      "path": "data/files/statcode=00200573/part-000037.parquet.b64",
+      "rows": 87,
+      "parquet_bytes": 18737,
+      "encoded_bytes": 25313,
+      "sha256": "ef7d5b1994ef5443637501d77f147ff04ad6900b9a1c7c54482d2aadd06e04c0"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200601",
+      "path": "data/files/statcode=00200601/part-000001.parquet.b64",
+      "rows": 8,
+      "parquet_bytes": 16929,
+      "encoded_bytes": 22869,
+      "sha256": "7bd15d1671c9c5e4c45c16251fccba2a7cb4ca11955cc2f9be99bfc34355bb7b"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200602",
+      "path": "data/files/statcode=00200602/part-000001.parquet.b64",
+      "rows": 15,
+      "parquet_bytes": 15065,
+      "encoded_bytes": 20353,
+      "sha256": "bd426d088baf926fab6fd502d1b49d3e6d30da6239284f6ef306599844c87428"
+    },
+    {
+      "kind": "files",
+      "statcode": "00200603",
+      "path": "data/files/statcode=00200603/part-000001.parquet.b64",
+      "rows": 390,
+      "parquet_bytes": 36626,
+      "encoded_bytes": 49479,
+      "sha256": "b0ac3f97b7f9250cc4517d973db28a197ad7aa339295064c73fede84a99fe50e"
+    },
+    {
       "kind": "rule_results",
       "statcode": ",\"J\"\n\"00200523\"",
       "path": "data/rule_results/statcode=,\"J\"\n\"00200523\"/part-000001.parquet.b64",
@@ -16264,6 +16300,42 @@
       "parquet_bytes": 72357,
       "encoded_bytes": 97746,
       "sha256": "a6237a263d161c227f813d205ab92388c615495f906f0f060724eb4c4afa7707"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200573",
+      "path": "data/rule_results/statcode=00200573/part-000037.parquet.b64",
+      "rows": 2436,
+      "parquet_bytes": 29008,
+      "encoded_bytes": 39189,
+      "sha256": "879e50133afb692d319dfa259d0d28572941e1f5b43d53426c86dbee97564267"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200601",
+      "path": "data/rule_results/statcode=00200601/part-000001.parquet.b64",
+      "rows": 168,
+      "parquet_bytes": 10072,
+      "encoded_bytes": 13609,
+      "sha256": "d49557df38243131a2efb2f5970361f32e4edb4dcb1c973259c6f64169956088"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200602",
+      "path": "data/rule_results/statcode=00200602/part-000001.parquet.b64",
+      "rows": 420,
+      "parquet_bytes": 10793,
+      "encoded_bytes": 14582,
+      "sha256": "3be304a07d6a2309b7610fa73755aaa1c29325d21852bd1b91ee755fb43b90a0"
+    },
+    {
+      "kind": "rule_results",
+      "statcode": "00200603",
+      "path": "data/rule_results/statcode=00200603/part-000001.parquet.b64",
+      "rows": 10920,
+      "parquet_bytes": 72995,
+      "encoded_bytes": 98609,
+      "sha256": "2f6571f247021805acdba83e9d6c90deec773fbaff57dd025cf37cf658d99eaa"
     }
   ]
 }
