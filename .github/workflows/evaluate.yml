@@ -15,7 +15,7 @@ on:
       min_interval:
         description: Minimum seconds between download starts
         required: true
-        default: "2"
+        default: "1"
         type: string
       retry_failed:
         description: Also reprocess previously failed files
@@ -37,7 +37,7 @@ jobs:
     env:
       HARUNOBU_AI_DISABLED: "1"
       BATCH_LIMIT: ${{ inputs.limit || '5000' }}
-      MIN_INTERVAL: ${{ inputs.min_interval || '2' }}
+      MIN_INTERVAL: ${{ inputs.min_interval || '1' }}
       RETRY_FAILED: ${{ inputs.retry_failed || false }}
     steps:
       - name: Check out results repository
